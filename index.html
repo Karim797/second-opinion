@@ -41,6 +41,12 @@
 <p>Each desk has one available operator. Service times are fixed. All new calls arrive together. Compare every possible split with an even split, giving A any extra call.</p>
 <aside><label>New calls<input id=batch type=number min=1 max=500 value=12 required></label><label>Finish within (min)<input id=deadline type=number min=1 max=1440 value=30 required></label></aside>
 <div id=allocation aria-live=polite></div>
+<section id=frontier hidden><small>DELAYED SCENARIO &nbsp; / &nbsp; ALL POSSIBLE SPLITS</small>
+<h3>What if you move one call?</h3>
+<svg viewBox="0 0 500 94" id=curve role=img aria-label="Number on time as more calls go to A"></svg>
+<label for=trial id=splitName></label><input id=trial type=range min=0 step=1>
+<p id=diff role=status></p><button id=optimum>Return to recommended split</button></section>
+<style>#frontier[hidden]{display:none!important}#frontier:not([hidden]){display:block;background:#083b40;color:white;padding:20px;border-radius:16px;margin:16px 0}#frontier h3{margin:8px 0;font-size:23px;color:white}#frontier small{color:#9ff4d2}#frontier label{display:block;color:white}#frontier input{width:100%;padding:0;accent-color:#ccff89}#frontier button{background:#cfff93;color:#062e31;margin:0}#curve{display:block;width:100%;margin:10px 0}#diff{color:white}</style>
 <p id=delta></p><p id=threshold></p>
 <button id=download>Download shift plan · CSV</button>
 <small>PRIORITY</small><p>Finish as many new calls as possible by the deadline. Break ties by earliest last finish, then lowest total completion time.</p>
@@ -88,5 +94,5 @@
  {const f=document.getElementById('caseform'), choices=document.querySelectorAll('#presets button');
  const highlight=b=>choices.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
  f.addEventListener('input',()=>highlight(null));
- choices.forEach(b=>b.onclick=()=>{b.dataset.values.split(',').forEach((v,i)=>f.elements[['a','x','b','y','desk','delay'][i]].value=v);highlight(b);f.requestSubmit();if(innerWidth<740)document.querySelector('#report').scrollIntoView({block:'center'})})}
+ choices.forEach(b=>b.onclick=()=>{b.dataset.values.split(',').forEach((v,i)=>f.elements[['a','x','b','y','desk','delay'][i]].value=v);f.dispatchEvent(new Event('input',{bubbles:true}));highlight(b);f.requestSubmit();if(innerWidth<740)document.querySelector('#report').scrollIntoView({block:'center'})})}
  </script>

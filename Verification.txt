@@ -1,4 +1,4 @@
-RC11 | Selected local results from python verify.py
+RC12 | Selected local results from python verify.py
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 
@@ -29,4 +29,8 @@ Robust split and agent result 1280 pass
 Checking test_browser.py
 360 passed
 1280 passed
+Checking journey.py
+360 journey passed
+768 journey passed
+1366 journey passed
 Decision checks passed. Run the official public model check separately.

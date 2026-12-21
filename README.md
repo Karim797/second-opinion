@@ -1,10 +1,16 @@
 # Second Opinion
 
-## RC11 · Quick start
+## RC12 · Quick start
+
+Should you trust a queue recommendation if moving just one call could break the deadline?
+
+[Submission draft](Devpost.md) · [Demo outline](Recording.md)
+
+![Interactive review](Replay12-1366.png)
 
 Compare three preset queues, then change the delay to find when the recommendation flips.
 
-![RC11 desktop view](Studio.png)
+![RC12 desktop view](Studio.png)
 
 Older recordings and screenshots below show earlier builds. Record a new live demonstration for submission.
 

@@ -1,0 +1,28 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--no-sandbox'])
+ for width in [360,768,1366]:
+  p=b.new_page(viewport=dict(width=width,height=900))
+  p.set_default_timeout(4500)
+  p.goto('http://127.0.0.1:8000/')
+  p.wait_for_timeout(350)
+  if os.getenv('CAPTURE_RC12') and width==1366:p.screenshot(path='Studio.png')
+
+  p.click('#presets button:last-child')
+  p.wait_for_selector('#spot')
+  assert p.evaluate("async()=> (await import('./runtime.js')).planShift().stress.best.toA===document.querySelector('#trial').valueAsNumber")
+  for n in [1,12,500]:
+   p.fill('#batch',str(n))
+   assert p.get_attribute('#trial','max')==str(n)
+   p.fill('#trial','0')
+   assert 'Desk A · 0' in p.inner_text('#splitName')
+   p.click('#optimum')
+   assert 'Recommended' in p.inner_text('#diff')
+  p.fill('#batch','0');assert not p.is_visible('#frontier')
+  p.fill('#batch','12');p.click('#presets button:first-of-type')
+  p.fill('#trial','2')
+  if os.getenv("CAPTURE_RC12"):p.locator('#frontier').screenshot(path='Replay12-'+str(width)+'.png')
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  print(width,'journey passed')
+  p.close()

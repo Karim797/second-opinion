@@ -1,4 +1,4 @@
-"""Local RC9 checks. Start disposable servers and fail on the first broken check."""
+"""Local RC12 checks. Start disposable servers and fail on the first broken check."""
 import os, sys, time, socket, subprocess as sp
 from pathlib import Path
 from contextlib import ExitStack
@@ -29,4 +29,5 @@ with ExitStack() as stack:
     for file in sorted(Path('.').glob('test_*.mjs')):run('node',str(file))
     for port in (8000,8001):serve(port,'server.py')
     for case in ['fallback_check','replay_check','odds_check','risk_check','test_browser']:run(py,case+'.py')
+    run(py,'journey.py')
 print('Decision checks passed. Run the official public model check separately.')

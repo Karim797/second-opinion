@@ -1,10 +1,11 @@
-# Recording plan
+# Second Opinion · live recording plan
 
-Aim for 100 seconds. Use your own English narration and live footage. Keep credentials out of the recording.
+0:00–0:15  Load Delay flips winner. Show the 12-minute and 15-minute starting times.
 
-1. Explain the two desks and show how the same forecast allocation drops from twelve to six on-time calls.
-2. Compare the protected split and test the 47-minute deadline.
-3. Ask a connected model about the current case, then show the tool result and the consent boundary.
-4. Explain the five-shift comparison in your own words. Distinguish the simple baseline from the hindsight ceiling.
+0:15–0:35  Move to the three-minute tie, then five minutes. State which desk now finishes first.
 
-Local calculation depends on the page scripts loading. Retry checks network files. Reload when connected to retry a failed chat boot. The local Stage 1 check used scripted responses and loopback interface metadata. Verify the public site with a real model before submission. No real calls are transferred.
+0:35–1:00  Open Plan. Move the split marker to two calls at A. Compare on-time totals, then restore the recommendation.
+
+1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
+
+1:30–1:45  Explain the assumptions and why the five-shift example does not establish superiority. Narrate in your own voice.

@@ -84,6 +84,7 @@ function renderDecision(r){
   $('explainGap').textContent=gap===0?'The two desks start tied.':result.p.pick+' can absorb '+gap+' minutes of delay before a tie.';
  }
  function setLag(){
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
   revision++;$('peerResult').textContent='';$('caseform').elements.delay.value=$('sweep').value;
   update();refreshShift()
  }
@@ -148,9 +149,30 @@ export function planShift(){
  return {ok:true,inputs,...plan,recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
  }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
 }
+function plotSplits(plan){
+ const box=$('frontier'), slider=$('trial');
+ box.hidden=!plan.ok;
+ if(!plan.ok)return;
+ const rows=[],best=plan.stress.best;
+ allocate(plan.inputs,plan.batch,plan.deadline,row=>rows.push(row));
+ const x=i=>6+488*i/plan.batch,y=i=>86-78*rows[i].onTime/plan.batch;
+ const line=rows.map((_,i)=>x(i)+','+y(i)).join(' ');
+ $('curve').innerHTML='<path fill="#185c60" d="M6 90 L'+line+' L494 90Z"/><polyline stroke="#80dfd5" stroke-width="3" fill="none" points="'+line+'"/><circle cx="'+x(best.toA)+'" cy="'+y(best.toA)+'" r="5" fill="#cbff91"/><circle id="spot" r="5" stroke="white" stroke-width="2" fill="#0c5558"/>';
+ function show(){
+  const row=rows[slider.valueAsNumber];
+  $('spot').setAttribute('cx',x(row.toA));$('spot').setAttribute('cy',y(row.toA));
+  $('splitName').textContent='Desk A · '+row.toA+'    /    Desk B · '+row.toB;
+  const gap=best.onTime-row.onTime,lag=row.lastMinute-best.lastMinute;
+  const note=gap?gap+' fewer on time than recommended.':lag?'Same count, but finishes '+lag+' min later.':row.toA===best.toA?'Recommended split.':row.totalMinutes>best.totalMinutes?'Same finish, more total waiting.':'Equivalent outcome.';
+  $('diff').textContent=row.onTime+' of '+plan.batch+' on time · last finish '+row.lastMinute+' min. '+note
+ }
+ slider.max=plan.batch;slider.oninput=show;
+ $('optimum').onclick=()=>{slider.value=best.toA;show()};
+ $('optimum').onclick()
+}
 function refreshShift(){
  const plan=planShift(),box=$('allocation');
- showRisk(plan,plan.ok?plan.inputs.desk:'A');
+ plotSplits(plan);showRisk(plan,plan.ok?plan.inputs.desk:'A');
  box.replaceChildren();$('threshold').textContent='';$('download').disabled=!plan.ok;
  if(!plan.ok){$('delta').textContent=plan.reason;return}
  for(const key of ['baseline','stress']){
