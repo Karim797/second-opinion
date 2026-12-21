@@ -1,0 +1,18 @@
+from playwright.sync_api import sync_playwright
+import os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--no-sandbox'])
+ for w in [360,1280]:
+  p=b.new_page(viewport={'width':w,'height':880});p.set_default_timeout(5000)
+  p.goto('http://127.0.0.1:8000/')
+  p.click('#example');p.wait_for_selector('#rowSelect')
+  assert '50 / 62' in p.inner_text('#blindCount')
+  assert '53 / 62' in p.inner_text('#possibleCount')
+  p.select_option('#rowSelect','1');assert '25 min' in p.inner_text('#lockedPlan')
+  p.click('#reveal')
+  assert p.is_visible('#actualShift') and p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  if w==1280 and os.getenv('PROOF'):p.locator('#results').screenshot(path='Replay.png')
+  p.check('#consent')
+  assert p.evaluate("async()=>{const m=await import('./audit.js');return m.readAudit().net===10&&!m.readAudit().plans}")
+  p.click('#forget');assert not p.inner_text('#actualShift') and not p.is_visible('#results')
+  print(w,'shift replay and consent passed')

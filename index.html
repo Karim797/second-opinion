@@ -1,0 +1,92 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Second Opinion</title>
+<link rel=stylesheet href="assistant.css"><style>#assistant{display:block}#agent-app button{width:auto;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#123832;font:17px/1.45 system-ui}main{max-width:940px;margin:auto;padding:5vh 5vw}header,small{font:700 13px monospace;letter-spacing:1px}header{border-bottom:2px solid;padding-bottom:14px}h1{font:normal clamp(42px,8vw,82px) Georgia;letter-spacing:-.06em;margin:24px 0 0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,details{border:1px solid #c4cabc;border-radius:14px;padding:18px;background:#fffef8;margin:12px 0}label{display:block;font-size:14px;margin-top:12px}input,select,button{width:100%;padding:10px;border:1px solid #bdc6bc;background:transparent;font:inherit;border-radius:7px;color:inherit}input{font-size:18px}button{background:#144e42;color:white;cursor:pointer;margin:12px 0;font-weight:700}#report{background:#163f39;color:#eaffb7;white-space:pre-line}#report h2{margin:8px 0}summary,a{color:#185747;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}aside{display:flex;gap:14px}aside label{flex:1}article{min-width:0}@media(max-width:530px){article{padding:12px}section{gap:8px}aside{display:block}}
+#allocation{display:grid;gap:12px;margin-top:18px}#allocation div{background:#eaf1e6;border-radius:12px;padding:14px}#allocation strong{display:block;margin-bottom:8px}#allocation meter{width:100%;height:17px;display:block}#delta{font-weight:650}#surge h2{margin:8px 0}#surge label{min-width:0}#surge button:disabled{opacity:.55}#replay table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}#replay td,#replay th{border-bottom:1px solid #ced5cc;padding:8px 2px}#replay progress{width:100%;display:block;accent-color:#067763;margin-top:6px}#replay #prior{accent-color:#ad5f27}#replay #consent{width:auto}#replay aside{gap:8px}#forget{background:#eaf1e6;color:#174b3c}#historyFile{max-width:100%;font-size:14px}#insight{font-weight:600}</style><link rel=stylesheet href="dashboard.css"><style>body{background:#f2f6f6;color:#102e36}header{background:#f2f6f6;position:sticky;top:0;z-index:6;padding:12px 0}main{padding-top:0}main>* ,#caseform{scroll-margin-top:105px}header span:before{color:#008270}
+ #banner{margin:18px 0;position:relative;isolation:isolate;padding:24px 28px;background:linear-gradient(115deg,#082f38,#075957);border-radius:20px;overflow:hidden;color:white}#banner h1{margin:4px 0;font:600 clamp(34px,5vw,57px)/1.08 system-ui;letter-spacing:-.06em;color:white}#banner .intro{color:#e0f3ef;max-width:60%;margin:10px 0 14px}#banner small{color:#a0f4db}#banner svg{position:absolute;right:0;top:0;height:100%;width:40%;z-index:-1}#banner button{margin:0;border:0;border-radius:30px;background:#cbff93;color:#113a31;padding:11px 18px}
+ #presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;font-weight:bold}#presets button{font-size:14px;width:auto;background:white;color:#19514c;border:1px solid #a8c7be;border-radius:30px;padding:9px 16px;margin:0}#presets button:hover,#presets [aria-pressed=true]{background:#c7f2e7;border-color:#027260}
+ #caseform article,#report{border-radius:18px;box-shadow:0 6px 16px #012c3510}#caseform article{background:white;border:1px solid #d4e2df;border-top:4px solid #138c81}#caseform article+article{border-top-color:#6a72cb}#caseform input,#caseform select{border-radius:9px;background:#f6fafa;color:#16353a}#report{background:#0d3540}#caseform button{background:#006a60;border-radius:10px}
+ @media(max-width:720px){#banner{padding:18px}#banner svg{opacity:.17;width:75%}#banner .intro{max-width:none}#presets{gap:5px}#presets button{padding:9px;font-size:13px}#presets span{width:100%}header{gap:5px}header nav{gap:10px}header a{font-size:13px}}</style><main><header><span>OPERATIONS LAB</span><nav><a href="#caseform">Compare</a><a href="#surge">Plan</a><a href="#replay">Replay CSV</a><a href="#assistant">Ask agents</a></nav></header><div id=banner><svg viewBox="0 0 380 210" aria-hidden="true"><path d="M0 0v210M0 0h380" stroke="#bfffea" opacity=".09"/><path d="M25 0v210M0 25h380" stroke="#bfffea" opacity=".09"/><path d="M50 0v210M0 50h380" stroke="#bfffea" opacity=".09"/><path d="M75 0v210M0 75h380" stroke="#bfffea" opacity=".09"/><path d="M100 0v210M0 100h380" stroke="#bfffea" opacity=".09"/><path d="M125 0v210M0 125h380" stroke="#bfffea" opacity=".09"/><path d="M150 0v210M0 150h380" stroke="#bfffea" opacity=".09"/><path d="M175 0v210M0 175h380" stroke="#bfffea" opacity=".09"/><path d="M200 0v210M0 200h380" stroke="#bfffea" opacity=".09"/><path d="M225 0v210M0 225h380" stroke="#bfffea" opacity=".09"/><path d="M250 0v210M0 250h380" stroke="#bfffea" opacity=".09"/><path d="M275 0v210M0 275h380" stroke="#bfffea" opacity=".09"/><path d="M300 0v210M0 300h380" stroke="#bfffea" opacity=".09"/><path d="M325 0v210M0 325h380" stroke="#bfffea" opacity=".09"/><path d="M350 0v210M0 350h380" stroke="#bfffea" opacity=".09"/><path d="M375 0v210M0 375h380" stroke="#bfffea" opacity=".09"/><g fill="none" stroke-width="4"><path stroke="#80ddca" d="M5 149H80Q110 149 133 107T188 66H363"/><path stroke="#caff89" d="M5 111H74C168 111 148 169 236 169S304 96 367 96"/></g><circle cx="80" cy="149" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="188" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="236" cy="169" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="344" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/></svg><small>QUEUE SIMULATOR &nbsp; / &nbsp; DECISION LAB</small><h1>Second Opinion</h1>
+<p class=intro>Choose the desk that finishes first. Test how much delay would change your decision.</p><button id=tryRisk>Try the wrong-desk challenge →</button></div><div id=presets><span>Load a scenario</span><button data-values="2,4,4,3,A,5">Delay flips winner</button><button data-values="5,2,3,3,B,4">Tied queues</button><button data-values="9,4,4,3,B,7">Peak hour</button></div><div id=modeNote role=status hidden><span id=modeText></span> <button id=retryGraph>Retry network check</button></div><div class=grid>
+<form id=caseform><section>
+<article><small>01 / DESK A</small><label>Calls ahead<input name=a type=number required min=0 max=999 value=2></label><label>Minutes per call<input name=x type=number required min=1 max=120 value=4></label></article>
+<article><small>02 / DESK B</small><label>Calls ahead<input name=b type=number required min=0 max=999 value=4></label><label>Minutes per call<input name=y type=number required min=1 max=120 value=3></label></article></section>
+<aside><label>Stress scenario<select name=desk><option>A</option><option>B</option></select></label><label>Extra delay in minutes<input name=delay type=number min=0 max=1440 value=5 required></label></aside>
+<button>Compare both scenarios →</button></form>
+<article id=report aria-live=polite>Loading network…</article></div>
+<article id=insurance>
+<small>FORECAST CHALLENGE / TWO POSSIBLE OUTCOMES</small>
+<h2>What if the wrong desk slows down?</h2>
+<p id=limits></p>
+<div id=flip><button id=leftRisk aria-pressed=true>Delay A</button><button id=rightRisk aria-pressed=false>Delay B</button></div>
+<div id=outcomes aria-live=polite></div>
+<p id=floor></p>
+<p>One desk can be delayed by up to the selected limit. Both assignments stay fixed when you switch sides. The protected plan maximizes the smaller on-time count.</p>
+<div id=safety hidden><small>RECOVERY / ONE FIXED SPLIT</small>
+<h3 id=minimum tabindex="-1"></h3><p id=buffer></p><button id=adopt></button></div>
+<div id=trade hidden>
+ <small>DECISION LAB / EXPECTED ON-TIME CALLS</small>
+ <h3>How much do you trust the forecast?</h3>
+ <label for=odds id=oddsLabel></label><input type=range min=0 max=100 step=1 value=80 id=odds>
+ <div id=rangeEnds><span>0% · Other desk</span><span>100% · Forecast desk</span></div>
+ <div id=choice aria-live=polite></div>
+ <div id=comparePlans></div>
+ <p id=interval></p>
+ <details><summary>What does this assumption mean?</summary><p>You choose the odds. Exactly one desk gets the full delay. Expected calls are averages over hypothetical repetitions. Ties favor the higher minimum, then the earlier worst finish. The forecast plan above prioritizes the earliest finish after maximizing the on-time count for the predicted desk.</p></details>
+ <button id=brief>Save decision notes · TXT</button>
+</div>
+<button id=loadRisk>Load the 12-call example</button>
+</article>
+<article id=surge><small>SHIFT PLANNER / NEW ARRIVALS</small>
+<h2>Can both desks meet the deadline?</h2>
+<p>Each desk has one available operator. Service times are fixed. All new calls arrive together. Compare every possible split with an even split, giving A any extra call.</p>
+<aside><label>New calls<input id=batch type=number min=1 max=500 value=12 required></label><label>Finish within (min)<input id=deadline type=number min=1 max=1440 value=30 required></label></aside>
+<div id=allocation aria-live=polite></div>
+<p id=delta></p><p id=threshold></p>
+<button id=download>Download shift plan · CSV</button>
+<small>PRIORITY</small><p>Finish as many new calls as possible by the deadline. Break ties by earliest last finish, then lowest total completion time.</p>
+</article>
+<article id=replay>
+<small>SHIFT REPLAY / CSV</small>
+<h2>What could we decide before the delay?</h2>
+<p>Use shifts in chronological order. The replay locks each allocation before revealing the delay at that shift. All counts are simulated.</p>
+<aside><button id=example>Try 5 sample shifts</button><button id=forget>Clear data</button></aside>
+<label>Choose a CSV of aggregate counts only. No names or phone numbers.<input type=file accept=".csv,text/csv" id=historyFile></label>
+<a href="sample.csv" download>Download the CSV template</a>
+<p id=insight aria-live=polite></p>
+<div id=results hidden>
+<label>Original split <strong id=priorCount></strong><progress id=prior></progress></label>
+<label>No delay assumed <strong id=normalCount></strong><progress id=normal></progress></label>
+<label>Earlier shifts only <strong id=blindCount></strong><progress id=blind></progress></label>
+<label>Hindsight ceiling <strong id=possibleCount></strong><progress id=possible></progress></label>
+<div id=reviewBox><small>WALK-FORWARD REPLAY</small><h3 id=balance></h3><p id=variance></p>
+<label for=rowSelect>Inspect a shift</label><select id=rowSelect></select><p id=lockedPlan></p><button id=reveal>Reveal outcome</button><p id=actualShift role=status hidden></p></div>
+<p>First five shifts in file order · on-time calls</p>
+<table><thead><tr><th>Row</th><th>Original</th><th>Earlier only</th><th>Ceiling</th></tr></thead><tbody id=auditTable></tbody></table>
+<button id=auditExport>Export all results · CSV</button>
+<label><input type=checkbox id=consent disabled> Allow the chat to read totals for this file. Your provider can receive those totals. Clearing stops future access, but cannot retract previous messages.</label>
+</div></article>
+<script type=module src=replay-ui.js></script>
+<details><summary>Inspect the agent network</summary><p><a href="agent-manifest.json">Manifest</a> · <a href="dispatch.network.json">Network JSON</a> · <a href="runtime.js">Runtime</a></p><pre id=trace></pre><button id=policy>Check service policy via MCP</button><p id=rules></p>
+<label>Peer network URL (compatible queue network)<input id=peer placeholder="http://127.0.0.1:8001/dispatch"></label><button id=check>Run peer locally</button><pre id=peerResult></pre></details>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the dispatcher</h2>
+  <p>Ask why the choice changed, or how much delay the faster desk can absorb.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The reference chat can store provider settings in your browser. Clear them on shared devices.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+<p>Simulation only. Times assume constant service rates and FIFO queues. No calls are transferred.</p></main><script type=module src=runtime.js></script><script type=module src=site.js></script></html>
+<script>
+ {const f=document.getElementById('caseform'), choices=document.querySelectorAll('#presets button');
+ const highlight=b=>choices.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+ f.addEventListener('input',()=>highlight(null));
+ choices.forEach(b=>b.onclick=()=>{b.dataset.values.split(',').forEach((v,i)=>f.elements[['a','x','b','y','desk','delay'][i]].value=v);highlight(b);f.requestSubmit();if(innerWidth<740)document.querySelector('#report').scrollIntoView({block:'center'})})}
+ </script>

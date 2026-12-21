@@ -1,0 +1,250 @@
+import {hedge,recovery} from './hedge.js';
+import {allocate} from './surge.js';
+const $=id=>document.getElementById(id);
+const local=['localhost','127.0.0.1','[::1]'];
+function safe(url){
+ if((url.protocol!=='https:'&&!(url.protocol==='http:'&&local.includes(url.hostname)))||url.username||url.password||url.search||url.hash)throw Error('Use HTTPS or local HTTP without credentials, query or fragment.');
+ return url
+}
+async function artifact(url,reason){
+ safe(url);
+ if(url.origin!==location.origin&&!confirm('Read '+reason+' from '+url.href+'? No case data is sent.'))throw Error('Permission declined');
+ let r=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)});
+ if(!r.ok)throw Error('Artifact unavailable');
+ let text=await r.text();if(text.length>65536)throw Error('Artifact too large');return JSON.parse(text)
+}
+async function load(url){
+ const name=url.pathname.split('/').pop(),base=new URL('.',url);
+ const manifest=await artifact(new URL('agent-manifest.json',base),'manifest');
+ const entries=manifest.networks.filter(n=>n.name===name);
+ if(entries.length!==1||entries[0].front_man!=='dispatcher'||typeof entries[0].hocon!=='string')throw Error('Exact queue network unavailable');
+ const path=new URL(entries[0].hocon,base);
+ if(path.origin!==base.origin)throw Error('Unexpected origin');
+ const net=await artifact(path,'network');
+ if(net.tools?.length!==6||!['website_read_queues','website_plan_shift','website_audit_totals'].every(k=>net.tools.some(t=>t.name===k&&t.toolbox===k)))throw Error('Invalid action');const refs=net.tools.filter(t=>!['website_read_queues','website_plan_shift','website_audit_totals'].includes(t.name));
+ if(!Array.isArray(refs)||refs.length!==3||new Set(refs.map(a=>a.name)).size!==3||net.coded_tools)throw Error('Invalid graph');
+ for(const a of refs){
+ if(!['dispatcher','planner','skeptic'].includes(a.name)||typeof a.instructions!=='string'||!a.function?.description||a.code||JSON.stringify(a.tools)!==JSON.stringify(a.name==='dispatcher'?['planner','skeptic','website_read_queues','website_plan_shift','website_audit_totals']:['website_read_queues']))throw Error('Unsupported graph');
+ }
+ return refs
+}
+const read={name:'read_queues',purpose:'Read desk inputs',effect:'read',schema:{type:'object',additionalProperties:false,properties:{}},handler(args){
+ if(!args||Object.getPrototypeOf(args)!==Object.prototype||Object.keys(args).length||!$('caseform').checkValidity())throw Error('Check numeric inputs');
+ const d=Object.fromEntries(new FormData($('caseform')));
+ if(!['A','B'].includes(d.desk))throw Error('Unknown desk');
+ for(let k of ['a','b','x','y','delay'])d[k]=Number(d[k]);return d
+}};
+export function run(net){
+ const d=read.handler({}),trace=[read.name],agents=new Map(net.map(a=>[a.name,a]));
+ function invoke(name){
+ trace.push(name);if(trace.length>4)throw Error('Invocation limit');
+ const agent=agents.get(name);
+ if(name==='dispatcher'){
+ const [p,s]=agent.tools.filter(t=>!t.startsWith('website_')).map(invoke);
+ return {p,s,trace,change:p.pick!==s.pick}
+ }
+ let extra=name==='skeptic'?d.delay:0;
+ let A=(1+d.a)*d.x+(d.desk==='A'?extra:0),B=(1+d.b)*d.y+(d.desk==='B'?extra:0);
+ return {A,B,pick:A===B?'Tie':A<B?'Desk A':'Desk B'}
+ }
+ return invoke('dispatcher')
+}
+const fmt=o=>o.pick+'   ·   A '+o.A+' min / B '+o.B+' min';
+// The deterministic queue calculation remains usable during discovery outages.
+const localRules=[{name:'dispatcher',tools:['planner','skeptic']},{name:'planner'},{name:'skeptic'}];
+let net=localRules,revision=0;
+export function snapshot(){
+ try{
+ const inputs=read.handler({}),r=run(net),gap=Math.abs(r.p.A-r.p.B);
+ return {ok:true,calculationSource:net===localRules?'local fallback':'validated graph with local rules',inputs,baseline:r.p,stress:r.s,tieAfterMinutesAtFasterDesk:gap,units:'minutes',assumptions:'One free operator per desk, FIFO, fixed service time. a,b are calls ahead and x,y are service times.'}
+ }catch{return {ok:false,reason:'Check queue inputs and reload if necessary.'}}
+}
+function renderDecision(r){
+ const out=$('report'),d=read.handler({});
+ out.innerHTML='<small id="verdict"></small><h2 id="lead"></h2><div id="bars"></div><p id="explainGap"></p><label>Delay at desk '+d.desk+' · <output id="delayNow"></output> min<input id="sweep" type="range" min="0" max="'+Math.min(1440,Math.max(30,d.delay,Math.abs(r.p.A-r.p.B)+5))+'" value="'+d.delay+'"></label><button id="breakEven">Find the tie</button>';
+ const gap=Math.abs(r.p.A-r.p.B);
+ const tiePossible=(r.p.pick==='Desk '+d.desk||gap===0)&&gap<=1440;
+ $('breakEven').disabled=!tiePossible;
+ $('breakEven').textContent=tiePossible?'Show the tie at '+gap+' min':'No tie in this delay range';
+ function update(){
+  const result=run(net);
+  $('verdict').textContent=result.change?'Decision changes':'Decision holds';
+  $('lead').textContent=result.s.pick==='Tie'?'Tie at '+result.s.A+' min':result.s.pick+' finishes '+Math.abs(result.s.A-result.s.B)+' min sooner';
+  $('delayNow').textContent=$('sweep').value;
+  const max=Math.max(result.s.A,result.s.B);
+  $('bars').replaceChildren();
+  for(const [label,row] of [['Normal',result.p],['Delayed',result.s]]){
+   const line=document.createElement('div');line.className='series';line.textContent=label;
+   for(const key of ['A','B']){
+    const cell=document.createElement('div');cell.className=row.pick==='Desk '+key?'winner':'';
+    cell.innerHTML=key+' · '+row[key]+' min<div class="track"><i style="width:'+100*row[key]/max+'%"></i></div>';line.append(cell)
+   }
+   $('bars').append(line)
+  }
+  $('explainGap').textContent=gap===0?'The two desks start tied.':result.p.pick+' can absorb '+gap+' minutes of delay before a tie.';
+ }
+ function setLag(){
+  revision++;$('peerResult').textContent='';$('caseform').elements.delay.value=$('sweep').value;
+  update();refreshShift()
+ }
+ $('sweep').oninput=setLag;
+ $('breakEven').onclick=()=>{$('sweep').value=gap;setLag()};
+ update()
+}
+
+function review(){
+ revision++;$('peerResult').textContent='';
+ try{
+ const r=run(net);$('trace').textContent=net===localRules?'Local calculation only. No network graph used.':'Local queue-rules-v1\n'+r.trace.join(' → ');
+ renderDecision(r);
+ }catch(e){$('report').textContent=e.message}
+}
+$('caseform').oninput=()=>{revision++;for(const id of ['trace','peerResult','report'])$(id).textContent='';$('report').textContent='Inputs changed. Compare again.'};
+$('caseform').onsubmit=e=>{e.preventDefault();review()};
+$('check').onclick=async()=>{
+ const v=revision;$('check').disabled=true;
+ try{let remote=await load(safe(new URL($('peer').value)));if(v===revision)$('peerResult').textContent='Peer graph / local rules\n'+JSON.stringify(run(remote),null,2)}
+ catch(e){if(v===revision)$('peerResult').textContent=e.message}finally{$('check').disabled=false}
+};
+$('peer').oninput=()=>{revision++;$('peerResult').textContent=''};
+async function discover(){
+ const retry=$('retryGraph'),note=$('modeNote'),msg=$('modeText');
+ retry.disabled=true;msg.textContent='Checking network files. Local calculations remain available.';
+ try{
+  net=await load(new URL('dispatch',location.href));
+  note.hidden=true;
+  if($('lead'))$('trace').textContent='Network files verified. Compare again to refresh the calculation trace.';
+ }catch{
+  net=localRules;note.hidden=false;
+  msg.textContent='Calculator only · Agent network files unavailable. Your inputs and shift plan are preserved.';
+ }finally{retry.disabled=false}
+}
+$('retryGraph').onclick=discover;
+review();discover();
+$('policy').onclick=async()=>{
+ $('policy').disabled=true;
+ try{
+ let id=0;
+ async function call(method,params){
+ const payload={jsonrpc:'2.0',method,params};
+ if(!method.startsWith('notifications'))payload.id=++id;
+ const r=await fetch('/mcp',{method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(2500),headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(payload)});
+ if(!r.ok)throw Error();
+ if(!payload.id)return;
+ const data=await r.json();if(data.id!==id||data.error)throw Error();return data.result
+ }
+ const init=await call('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'dispatch',version:'1.0'}});
+ if(!init.capabilities.tools)throw Error();
+ await call('notifications/initialized',{});
+ const catalog=await call('tools/list',{});
+ if(!catalog.tools.some(t=>t.name==='queue_policy'))throw Error();
+ $('rules').textContent=(await call('tools/call',{name:'queue_policy',arguments:{}})).content[0].text
+ }catch{$('rules').textContent='Policy service unavailable.'}finally{$('policy').disabled=false}
+};
+export function planShift(){
+ try{
+ const inputs=read.handler({});
+ const plan=allocate(inputs,$('batch').valueAsNumber,$('deadline').valueAsNumber);
+ return {ok:true,inputs,...plan,recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
+ }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
+}
+function refreshShift(){
+ const plan=planShift(),box=$('allocation');
+ showRisk(plan,plan.ok?plan.inputs.desk:'A');
+ box.replaceChildren();$('threshold').textContent='';$('download').disabled=!plan.ok;
+ if(!plan.ok){$('delta').textContent=plan.reason;return}
+ for(const key of ['baseline','stress']){
+ const {best,even}=plan[key],card=document.createElement('div'),head=document.createElement('strong'),bar=document.createElement('meter');
+ head.textContent=(key==='baseline'?'Normal':'Delayed')+'  /  Send '+best.toA+' to A and '+best.toB+' to B';
+ bar.max=plan.batch;bar.value=best.onTime;bar.setAttribute('aria-label',key+' calls on time');
+ card.append(head,bar,document.createTextNode(best.onTime+' of '+plan.batch+' on time · '+best.late+' late · last finish '+best.lastMinute+' min. Even split: '+even.onTime+' on time, last finish '+even.lastMinute+' min.'));
+ box.append(card)
+ }
+ const r=plan.stress;
+ $('threshold').textContent=r.best.late?'Earliest finish for all new calls is minute '+r.best.lastMinute+'. The current target is '+(r.best.lastMinute-plan.deadline)+' min short.':(plan.deadline===r.best.lastMinute?'The last call finishes exactly at the deadline.':'The last new call finishes '+(plan.deadline-r.best.lastMinute)+' min inside the target.');
+ $('delta').textContent='With the delay, '+r.extraOnTime+' more on time than an even split. '+(r.best.late?'Even the best split misses the target for '+r.best.late+' calls.':'Every new call meets the target.')
+}
+for(const id of ['batch','deadline','caseform'])$(id).addEventListener('input',refreshShift);
+$('caseform').addEventListener('submit',refreshShift);
+$('download').onclick=()=>{
+ const p=planShift();if(!p.ok)return;
+ const lines=['scenario,policy,ahead_a,ahead_b,minutes_a,minutes_b,delayed_desk,delay_min,deadline_min,send_a,send_b,on_time,late,last_min'];
+ for(const k of ['baseline','stress'])for(const type of ['best','even']){
+ const r=p[k][type],d=p.inputs;
+ lines.push([k,type,d.a,d.b,d.x,d.y,d.desk,k==='stress'?d.delay:0,p.deadline,r.toA,r.toB,r.onTime,r.late,r.lastMinute].join(','))
+ }
+ for(const side of ['A','B'])for(const type of ['forecast','protected','recovery']){
+  const r=type==='recovery'?p.recovery:p.uncertainty[type],d=p.inputs;
+  const limit=type==='recovery'?r.target:p.deadline;
+  const a=r.toA?(d.a+r.toA)*d.x+(side==='A'?d.delay:0):0;
+  const b=r.toB?(d.b+r.toB)*d.y+(side==='B'?d.delay:0):0;
+  const count=type==='recovery'?p.batch:r[side];
+  lines.push(['fixed',type,d.a,d.b,d.x,d.y,side,d.delay,limit,r.toA,r.toB,count,p.batch-count,Math.max(a,b)].join(','))
+ }
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));link.download='shift-plan.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+};
+refreshShift();
+function showRisk(p,side){
+ compareOdds(p);
+ const box=$('outcomes');box.replaceChildren();
+ $('safety').hidden=!p.ok;
+ if(p.ok){
+  const r=p.recovery;
+  $('minimum').textContent=r.extra?'Add '+r.extra+' min to cover every call':'All calls fit the current target';
+  $('buffer').textContent='Send '+r.toA+' to A and '+r.toB+' to B. The earliest deadline covering either delay is minute '+r.target+'. '+(r.tolerableDelay===null?'Even zero delay misses the current deadline.':'The current deadline can absorb up to '+r.tolerableDelay+' min at either desk with this split.');
+  $('adopt').hidden=!r.extra||r.target>1440;
+  $('adopt').textContent='Test a '+r.target+' min deadline';
+  $('adopt').onclick=()=>{$('deadline').value=r.target;refreshShift();$('minimum').focus()};
+ }
+ $('leftRisk').disabled=$('rightRisk').disabled=!p.ok;
+ if(!p.ok){$('limits').textContent='Check the planner inputs first.';$('floor').textContent='';return}
+ const u=p.uncertainty,d=p.inputs;
+ $('limits').textContent=p.batch+' calls · '+p.deadline+' min deadline · '+d.delay+' min delay forecast at '+d.desk+'. Choose which desk actually slows down.';
+ $('leftRisk').setAttribute('aria-pressed',side==='A');
+ $('rightRisk').setAttribute('aria-pressed',side==='B');
+ for(const [label,s] of [['Forecast plan',u.forecast],['Protected plan',u.protected]]){
+  const card=document.createElement('div');
+  card.innerHTML='<strong>'+label+'</strong><b>'+s[side]+' / '+p.batch+' on time</b><progress max="'+p.batch+'" value="'+s[side]+'" aria-label="'+label+'"></progress><span>Desk A gets '+s.toA+' · Desk B gets '+s.toB+'</span>';
+  box.append(card)
+ }
+ const cost=u.forecast[d.desk]-u.protected[d.desk];
+ $('floor').textContent='Worst case: '+u.forecast.floor+' → '+u.protected.floor+' on time. '+(cost?'If the forecast is right, protection costs '+cost+' on-time '+(cost===1?'call.':'calls.'):'No loss if the forecast is right.')
+}
+$('leftRisk').onclick=()=>showRisk(planShift(),'A');
+$('rightRisk').onclick=()=>showRisk(planShift(),'B');
+$('loadRisk').onclick=$('tryRisk').onclick=()=>{
+ const fields=$('caseform').elements;
+ for(const [k,v] of Object.entries({a:2,b:4,x:2,y:3,desk:'A',delay:25}))fields[k].value=v;
+ $('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
+ $('insurance').scrollIntoView({block:'start'});
+}
+
+function compareOdds(p){
+ $('trade').hidden=!p.ok;
+ if(!p.ok)return;
+ const u=p.uncertainty,s=u.sensitivity,c=s.split,[low,high]=s.optimalPercentInclusive;
+ $('oddsLabel').textContent=s.assumedPercent+'% chance of delay at '+s.forecastDesk+' · '+(100-s.assumedPercent)+'% at '+s.otherDesk;
+ $('choice').textContent='Send '+c.toA+' to A and '+c.toB+' to B  ·  '+c.A+' on time if A slows, '+c.B+' if B slows.';
+ const box=$('comparePlans');box.replaceChildren();
+ for(const [name,count] of [['Forecast',s.originalExpected],['Protected',s.protectedExpected],['Weighted',s.expected]]){
+  const row=document.createElement('div'),value=document.createElement('strong'),bar=document.createElement('progress');
+  bar.max=p.batch;bar.value=count;bar.setAttribute('aria-label',name+' expected calls');value.textContent=count.toFixed(2);
+  row.append(name,bar,value);box.append(row)
+ }
+ $('interval').textContent='This split maximizes expected on-time calls from '+low+'% through '+high+'% forecast confidence, including ties. You set the odds. The model does not estimate them.';
+}
+$('odds').oninput=()=>compareOdds(planShift());
+$('brief').onclick=()=>{
+ const p=planShift();if(!p.ok)return;
+ const d=p.inputs,u=p.uncertainty,s=u.sensitivity;
+ const lines=['SECOND OPINION  /  SIMULATION','No calls transferred.',
+  'Batch '+p.batch+' | Deadline '+p.deadline+' min | Forecast '+d.desk+' +'+d.delay+' min',
+  'Queue A/B '+d.a+'/'+d.b+' | Service A/B '+d.x+'/'+d.y+' minutes',
+  'Assumed probability of forecast '+s.assumedPercent+'% | '+s.model,
+  'Plan | To A/B | On time if A delayed | On time if B delayed | Expected | Worst finish (min)'];
+ for(const [name,r,v] of [['Forecast',u.forecast,s.originalExpected],['Protected',u.protected,s.protectedExpected],['Weighted',s.split,s.expected]]){
+  lines.push([name,r.toA+'/'+r.toB,r.A,r.B,v.toFixed(2),r.last].join(' | '))
+ }
+ lines.push($('interval').textContent,$('buffer').textContent,'Assume one FIFO worker per desk and fixed service times. No shift history included.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='decision-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+};

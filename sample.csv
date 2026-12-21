@@ -1,0 +1,6 @@
+ahead_a,ahead_b,minutes_a,minutes_b,delayed_desk,delay_min,batch,deadline_min,sent_a
+2,4,4,3,A,25,12,45,6
+2,4,4,3,A,25,12,30,6
+8,1,5,2,B,10,16,40,8
+1,5,2,3,B,20,10,20,5
+3,3,3,3,A,0,12,30,6
