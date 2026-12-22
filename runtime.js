@@ -281,7 +281,40 @@ $('download').onclick=()=>{
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));link.download='shift-plan.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 };
 refreshShift();
+function explainSplit(p,side){
+ const box=$('work16');
+ box.replaceChildren();
+ $('math16').hidden=!p.ok;
+ if(!p.ok)return;
+ const d=p.inputs;
+ function line(tag,text){
+  const node=document.createElement(tag);node.textContent=text;box.append(node);return node
+ }
+ line('p','Delay at '+side+' · deadline '+p.deadline+' min. Clear each queue first, then count only whole calls that fit.');
+ const desks=[['A',d.a,d.x],['B',d.b,d.y]].map(([desk,q,minutes])=>{
+  const delay=side===desk?d.delay:0;
+  const free=q*minutes+delay;
+  const left=Math.max(0,p.deadline-free);
+  const slots=Math.floor(left/minutes);
+  line('p',desk+' opens at '+free+' min ('+q+' × '+minutes+' + '+delay+'). '+left+' min left ÷ '+minutes+' min per call → '+slots+' slots.');
+  return {desk,slots}
+ });
+ for(const [label,plan] of [['Forecast',p.uncertainty.forecast],['Protected',p.uncertainty.protected]]){
+  const title=line('h3',label);
+  let total=0;
+  for(const {desk,slots} of desks){
+   const sent=plan['to'+desk],done=Math.min(slots,sent);
+   total+=done;
+   const row=line('div',desk+' · '+sent+' assigned · '+slots+' slots');
+   const result=document.createElement('strong');
+   result.textContent=done+' on time · '+(sent-done)+' late';
+   row.append(result)
+  }
+  title.textContent+= ' · '+total+' / '+p.batch+' on time'
+ }
+}
 function showRisk(p,side){
+ explainSplit(p,side);
  compareOdds(p);
  const box=$('outcomes');box.replaceChildren();
  $('safety').hidden=!p.ok;

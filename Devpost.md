@@ -2,6 +2,10 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
+## Check the numbers by desk
+
+Open the wrong-desk challenge, choose Delay B and expand Check the numbers by desk. Compare the time left at each desk with its workload. The forecast split finishes 6 of 12 calls on time. The protected split finishes 11.
+
 ## Replay a shift your way
 
 Before revealing the delay, choose how many calls to send to desk A. The remaining calls go to B. Compare your on-time count with the locked policy and the best possible split after observing the delay. Move the slider again to explore alternatives.
