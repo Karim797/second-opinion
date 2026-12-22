@@ -8,4 +8,4 @@
 
 1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
 
-1:30–1:45  In Replay CSV, choose the second sample shift. Send all calls to A, reveal the delay, then move all calls to B. Explain why the result changes from zero to six on time.
+1:30–1:45  Open the history stress test. Switch after three shifts, then six. Explain why one policy wins and then loses. Show the aggregate consent control.

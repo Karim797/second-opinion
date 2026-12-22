@@ -97,11 +97,24 @@
 <label>Choose a CSV of aggregate counts only. No names or phone numbers.<input type=file accept=".csv,text/csv" id=historyFile></label>
 <a href="sample.csv" download>Download the CSV template</a>
 <p id=insight aria-live=polite></p>
+<details id=shift19><summary>Stress test · when history misleads</summary>
+<p>12 synthetic shifts, 12 calls each. A is delayed first, then B. Each delay is 25 minutes. Running a test replaces the current replay and resets consent.</p>
+<button id=early19>Switch after 3 shifts</button> <button id=late19>Switch after 6 shifts</button></details>
+<style>#shift19{margin:16px 0;padding:14px;border-radius:12px;background:#e3f2ea;color:#163f39}#shift19 summary{font-weight:bold;cursor:pointer}#shift19 button{width:auto;font-size:14px;padding:12px}</style>
 <div id=results hidden>
 <label>Original split <strong id=priorCount></strong><progress id=prior></progress></label>
 <label>No delay assumed <strong id=normalCount></strong><progress id=normal></progress></label>
 <label>Earlier shifts only <strong id=blindCount></strong><progress id=blind></progress></label>
 <label>Hindsight ceiling <strong id=possibleCount></strong><progress id=possible></progress></label>
+<div id=learn19><small>ADAPTIVE POLICY · LOCAL ONLY</small>
+<h3 id=score19></h3><p id=vs19></p><div id=trace19></div>
+<p id=detail19 aria-live=polite></p>
+<small>Trains on up to 20 earlier delays. First shift uses the fixed policy. Past results do not guarantee future gains.</small></div>
+<style>#learn19{background:#092f34;border-radius:16px;padding:18px;margin:16px 0;color:white}
+#learn19 h3,#learn19 p{color:#efffff;line-height:1.4;margin:12px 0}#learn19 small{color:#9ee4d9}
+#trace19{display:flex;gap:6px;overflow:auto;padding:5px 0}
+#trace19 button{flex:0 0 auto;color:white;border:1px solid #54808a;background:#1e4651;padding:10px;margin:0;font-size:14px;width:auto}
+#trace19 button[aria-pressed=true]{background:#caff90;color:#09302f}</style>
 <div id=reviewBox><small>WALK-FORWARD REPLAY</small><h3 id=balance></h3><p id=variance></p>
 <label for=rowSelect>Inspect a shift</label><select id=rowSelect></select><p id=lockedPlan></p><div id=counter15><small>YOUR TURN &nbsp; / &nbsp; SHIFT SIMULATION</small>
 <h3>Try your own split</h3><p id=known15></p><label for=my15 id=ratio15></label>

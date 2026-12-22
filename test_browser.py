@@ -16,7 +16,11 @@ with sync_playwright() as pw:
     totals=p.evaluate(getSummary)
     assert totals['improvement']==13 and 'plans' not in totals
     with p.expect_download() as exp:p.click('#auditExport')
-    assert len(exp.value.path().read_text().splitlines())==6
+    import csv
+    lines=list(csv.DictReader(exp.value.path().read_text().splitlines()))
+    assert len(lines)==5 and all(len(row)==15 and None not in row for row in lines)
+    for key,total in [('batch',62),('original_on_time',40),('locked_on_time',50),('learned_on_time',50),('hindsight_on_time',53)]:
+     assert sum(int(r[key]) for r in lines)==total
     p.set_input_files('#historyFile',dict(name='bad.csv',mimeType='text/csv',buffer=b'wrong,format'))
     p.wait_for_function("document.querySelector('#insight').textContent.includes('sample header')")
     assert not p.evaluate(getSummary)['ok'] and not p.is_visible('#results')
