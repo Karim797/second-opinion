@@ -8,7 +8,7 @@ export function precommit({a,b,x,y,batch,deadline},cap){
 }
 import {allocate} from './surge.js';
 export const header='ahead_a,ahead_b,minutes_a,minutes_b,delayed_desk,delay_min,batch,deadline_min,sent_a';
-export function replay(text){
+export function replay(text,observe){
  const rows=text.trim().split(/\r?\n/);
  if(rows.shift()!==header||!rows.length||rows.length>500)throw Error('Use the sample header and 1–500 data rows.');
  let cap=0,blind=0,normal=0,better=0,worse=0,overruns=0;
@@ -23,6 +23,7 @@ export function replay(text){
   const slots=(n,waiting,mins,d)=>Math.min(n,Math.max(0,Math.floor((deadline-(desk===d?delay:0))/mins)-waiting));
   const before=slots(sent,a,x,'A')+slots(batch-sent,b,y,'B');
   const actual=i=>slots(i,a,x,'A')+slots(batch-i,b,y,'B');
+  if(typeof observe==='function')observe({a,b,x,y,deadline,desk,delay,actual});
   const fixed=actual(decision.fixedA),plain=actual(decision.normalA);
   blind+=fixed;normal+=plain;better+=Number(fixed>before);worse+=Number(fixed<before);
   overruns+=Number(delay>cap);cap=Math.max(cap,delay);

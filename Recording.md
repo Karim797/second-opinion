@@ -8,4 +8,4 @@
 
 1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
 
-1:30–1:45  Explain the assumptions and why the five-shift example does not establish superiority. Narrate in your own voice.
+1:30–1:45  In Replay CSV, choose the second sample shift. Send all calls to A, reveal the delay, then move all calls to B. Explain why the result changes from zero to six on time.

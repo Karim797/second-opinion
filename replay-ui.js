@@ -1,11 +1,27 @@
 import {replay,storeAudit} from './audit.js';
 const el=id=>document.getElementById(id);
-let revision=0,rows=[];
+let revision=0,rows=[],cases15=[];
+function score15(){
+ const i=+el('rowSelect').value,r=rows[i],c=cases15[i];if(!r||!c)return;
+ const qty=el('my15').valueAsNumber;
+ el('ratio15').textContent='Desk A · '+qty+'   /   Desk B · '+(r.batch-qty);
+ if(!el('reveal').hidden)return;
+ const mine=c.actual(qty),gap=mine-r.fixed;
+ el('bars15').replaceChildren();
+ for(const [name,n] of [['Your split',mine],['Locked plan',r.fixed],['Best with hindsight',r.after]]){
+  const m=document.createElement('meter');m.max=r.batch;m.value=n;m.setAttribute('aria-label',name);
+  el('bars15').append(document.createTextNode(name+' · '+n+' / '+r.batch+' on time'),m)
+ }
+ el('out15').textContent='Desk '+c.desk+' delayed '+c.delay+' min. '+(gap?Math.abs(gap)+(gap>0?' more':' fewer')+' on time than the locked plan.':'Same on-time count as the locked plan.')+' Move the slider to explore alternatives.'
+}
+el('my15').oninput=score15;
 function clear(){
  el('rowSelect').replaceChildren();
  for(const id of ['balance','variance','lockedPlan','actualShift'])el(id).textContent='';
  for(const id of ['prior','possible','normal','blind']){el(id).value=0;el(id+'Count').textContent=''}
- revision++;storeAudit(null);rows=[];
+ revision++;storeAudit(null);rows=[];cases15=[];
+ el('bars15').replaceChildren();el('my15').value=0;el('my15').max=0;
+ for(const id of ['known15','ratio15','out15'])el(id).textContent='';
  el('consent').checked=false;el('consent').disabled=true;
  el('results').hidden=true;el('insight').textContent='';el('auditTable').replaceChildren()
 }
@@ -15,7 +31,9 @@ async function load(file){
  if(file&&file.size>64000)throw Error('Maximum file size is 64 KB.');
  const data=file?await file.text():await fetch('./sample.csv').then(r=>{if(!r.ok)throw Error('Sample unavailable.');return r.text()});
  if(v!==revision)return;
- const report=replay(data),s=report.summary;
+ const validRows=[];
+ const report=replay(data,r=>validRows.push(r)),s=report.summary;
+ cases15=validRows;
  storeAudit(report);rows=report.plans;el('results').hidden=false;el('consent').disabled=false;
  el('insight').textContent=(file?'Uploaded scenarios':'Synthetic example')+' · '+s.shifts+' shifts · '+s.calls+' calls. The ceiling uses the actual delay. It is not a forecast.';
  el('balance').textContent=(s.net>0?'+':'')+s.net+' on time vs original · '+s.better+' better, '+s.worse+' worse, '+(s.shifts-s.better-s.worse)+' tied';
@@ -37,13 +55,17 @@ async function load(file){
 function inspect(){
  const r=rows[+el('rowSelect').value];if(!r)return;
  el('lockedPlan').textContent='Prior delay limit '+r.cap+' min. Lock '+r.fixedA+' to desk A and '+(r.batch-r.fixedA)+' to B.';
- el('actualShift').hidden=true;el('actualShift').textContent='';el('reveal').hidden=false
+ el('actualShift').hidden=true;el('actualShift').textContent='';el('reveal').hidden=false;
+ const c=cases15[+el('rowSelect').value];
+ el('known15').textContent='A · '+c.a+' ahead at '+c.x+' min each. B · '+c.b+' ahead at '+c.y+' min each. Deadline '+c.deadline+' min.';
+ el('my15').max=r.batch;el('my15').value=Math.ceil(r.batch/2);
+ el('bars15').replaceChildren();el('out15').textContent='Choose an allocation, then reveal the outcome.';score15()
 }
 el('rowSelect').onchange=inspect;
 el('reveal').onclick=()=>{
  const r=rows[+el('rowSelect').value];if(!r)return;
  el('actualShift').textContent='On time: '+r.fixed+' of '+r.batch+' with the locked split, '+r.before+' originally, '+r.after+' with hindsight.';
- el('actualShift').hidden=false;el('reveal').hidden=true
+ el('actualShift').hidden=false;el('reveal').hidden=true;score15()
 };
 el('example').onclick=()=>{el('historyFile').value='';load()};
 el('historyFile').onchange=e=>{if(e.target.files[0])load(e.target.files[0])};

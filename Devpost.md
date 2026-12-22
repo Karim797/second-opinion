@@ -2,6 +2,10 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
+## Replay a shift your way
+
+Before revealing the delay, choose how many calls to send to desk A. The remaining calls go to B. Compare your on-time count with the locked policy and the best possible split after observing the delay. Move the slider again to explore alternatives.
+
 ## Reopen a decision
 
 Save the numeric settings, delayed desk and matching pin to a small JSON file. Preview it locally before applying it. The browser recalculates the recommendation. Undo restores the previous valid scenario. No chat history, keys or uploaded shift records are exported.

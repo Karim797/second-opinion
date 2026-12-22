@@ -9,10 +9,18 @@ with sync_playwright() as pw:
   assert '50 / 62' in p.inner_text('#blindCount')
   assert '53 / 62' in p.inner_text('#possibleCount')
   p.select_option('#rowSelect','1');assert '25 min' in p.inner_text('#lockedPlan')
+  p.fill('#my15','12')
+  assert not p.locator('#bars15 meter').count() and 'delayed' not in p.inner_text('#out15')
   p.click('#reveal')
+  assert p.locator('#bars15 meter').first.evaluate('m=>m.value')==0
+  p.fill('#my15','0')
+  assert p.locator('#bars15 meter').first.evaluate('m=>m.value')==6
+  if os.getenv('CAPTURE_RC15'):p.locator('#counter15').screenshot(path='Final-'+str(w)+'.png')
   assert p.is_visible('#actualShift') and p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   if w==1280 and os.getenv('PROOF'):p.locator('#results').screenshot(path='Replay.png')
   p.check('#consent')
   assert p.evaluate("async()=>{const m=await import('./audit.js');return m.readAudit().net===10&&!m.readAudit().plans}")
+  p.select_option('#rowSelect','0')
+  assert not p.locator('#bars15 meter').count() and p.is_visible('#reveal')
   p.click('#forget');assert not p.inner_text('#actualShift') and not p.is_visible('#results')
   print(w,'shift replay and consent passed')
