@@ -6,6 +6,10 @@ for(const batch of [1,4,12,31,500])for(const deadline of [1,15,45,1440])for(cons
  const inputs={a:2,b:4,x:2,y:3,delay};
  const handoff=handoff20(inputs,batch,deadline,k,t),p={inputs,batch,deadline,handoff};
  const check=verifyPlan(p);assert(check.verified);
+ if(batch<=31){
+  const wrong=handoff.latest===null?0:handoff.latest+1;
+  assert(!verifyPlan({...p,handoff:{...handoff,latest:wrong}}).verified)
+ }
  const opt=check.outcomes.filter(x=>x.floor===check.best);
  for(const x of check.outcomes){
   const fix=nearestStart(check,x.start);

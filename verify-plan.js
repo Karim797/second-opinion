@@ -1,6 +1,6 @@
 // Exhaustive second implementation. Every feasible final split is scored
 // from its retained and transferred work, independently of the optimizer.
-export function verifyPlan(p){
+function verifyAt(p){
  const {inputs:d,batch:n,deadline:T,handoff:r}=p;
  let checked=0,best=-1,ties=0,valid=true;
  const outcomes=[];
@@ -31,6 +31,20 @@ export function verifyPlan(p){
   outcomes.push({start,A:counts[0],B:counts[1],floor})
  }
  return {verified:valid&&best===r.floor&&outcomes[r.toA]?.floor===best&&r.toA+r.toB===n,best,ties,checked,outcomes}
+}
+
+// The optimized cutoff is a separate claim. Recompute guarantees independently
+// at the proposed boundary and one minute beyond, using the exhaustive scorer.
+export function verifyPlan(p){
+ const result=verifyAt(p),h=p.handoff,t=h.latest;
+ const floorAt=(minutes,budget=h.budget)=>verifyAt({...p,handoff:{...h,minutes,budget}}).best;
+ const instant=floorAt(0),fixed=floorAt(0,0);
+ const valid=Number.isInteger(t)&&t>=0&&t<p.deadline;
+ const before=valid?floorAt(t):null,after=valid?floorAt(t+1):null;
+ result.boundary={minute:t,before,after,instant,fixed};
+ result.verified=result.verified&&h.instant===instant&&h.fixed===fixed&&
+  (t===null?instant===fixed:valid&&instant>fixed&&before===instant&&after<instant);
+ return result
 }
 
 // Change the initial assignment only. The later transfer budget stays fixed.

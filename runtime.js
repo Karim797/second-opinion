@@ -348,6 +348,10 @@ function drawHandoff(p){
   $('proof21').hidden=false;
   $('verdict21').textContent=check.verified?'Verified · '+check.best+' / '+plan.batch+' in the worst case':'Mismatch · review inputs';
   $('counts21').textContent=check.checked+' branch outcomes tested across '+check.outcomes.length+' starting splits. '+check.ties+' reach the best guarantee.';
+  if(check.verified&&check.boundary.minute!==null){
+   const b=check.boundary;
+   $('counts21').textContent+=' Independently checked · minute '+b.minute+' → '+b.before+' on time, minute '+(b.minute+1)+' → '+b.after+'.'
+  }
   $('file21').disabled=!check.verified;
   s.max=plan.batch;s.value=r.toA;
   s.oninput=()=>{

@@ -12,6 +12,7 @@ with sync_playwright() as pw:
   assert '12 of 12' in p.inner_text('#story20')
   p.click('#check21')
   assert 'Verified · 12 / 12' in p.inner_text('#verdict21')
+  assert 'minute 42 → 12 on time, minute 43 → 11' in p.inner_text('#counts21')
   assert '74 branch' in p.inner_text('#counts21')
   p.fill('#split21','0')
   assert 'below best' in p.inner_text('#compare21')

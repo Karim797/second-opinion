@@ -1,5 +1,9 @@
 # Second Opinion
 
+## Prove the last safe minute
+
+Choose the transfer stress test and challenge the plan. The audit now checks the instant and fixed guarantees and tests the proposed cutoff and the next minute independently. A wrong cutoff blocks verified export even if the current allocation looks right. The result applies to the model assumptions only.
+
 ## How much time can the transfer lose?
 
 Start the transfer stress test. At 30 minutes the plan can absorb 12 more minutes. At 42 there is no slack. At 43 the supervisor sees how much faster the transfer must arrive to restore the original guarantee. These are simulated outcomes.
