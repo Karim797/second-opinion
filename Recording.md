@@ -1,11 +1,11 @@
 # Second Opinion · live recording plan
 
-0:00–0:15  Load Delay flips winner. Show the 12-minute and 15-minute starting times.
+0:00–0:15  Run the transfer stress test. Show 12 of 12 at minute 42 and 11 at minute 43. Name the instant-move assumption that the experiment removes.
 
-0:15–0:35  Move to the three-minute tie, then five minutes. State which desk now finishes first.
+0:15–0:35  Show which desk receives the transferred call. Explain that both delays are considered before service starts.
 
-0:35–1:00  Open the wrong-desk challenge. Delay B. Compare 6 and 11. Choose Use minimum budget. Follow the two branches to 12 and state when reassignment is possible.
+0:35–1:00  Compare the fixed and instant policies. Show what happens when the move budget drops to zero.
 
-1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
+1:00–1:30  Restore the example. Ask the live dispatcher for the latest safe arrival. Show the returned tool fields and compare them with the card.
 
 1:30–1:45  Open the history stress test. Switch after three shifts, then six. Explain why one policy wins and then loses. Show the aggregate consent control.

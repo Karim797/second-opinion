@@ -1,4 +1,4 @@
-import {hedge,recovery,contingency} from './hedge.js';
+import {handoff20,hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
 const local=['localhost','127.0.0.1','[::1]'];
@@ -146,7 +146,7 @@ export function planShift(){
  try{
  const inputs=read.handler({});
  const plan=allocate(inputs,$('batch').valueAsNumber,$('deadline').valueAsNumber);
- return {ok:true,inputs,...plan,contingency:contingency(inputs,plan.batch,plan.deadline,plan.stress.best.toA,Math.min(plan.batch,$('budget18').valueAsNumber)),recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
+ return {ok:true,inputs,...plan,handoff:handoff20(inputs,plan.batch,plan.deadline,Math.min(plan.batch,$('budget18').valueAsNumber),$('lag20').valueAsNumber),contingency:contingency(inputs,plan.batch,plan.deadline,plan.stress.best.toA,Math.min(plan.batch,$('budget18').valueAsNumber)),recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
  }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
 }
 let pinned=null;
@@ -331,7 +331,38 @@ function explainSplit(p,side){
   title.textContent+= ' · '+total+' / '+p.batch+' on time'
  }
 }
+function drawHandoff(p){
+ $('handoff20').hidden=!p.ok;
+ if(!p.ok)return;
+ const r=p.handoff,slider=$('lag20');
+ slider.max=p.deadline;slider.value=r.minutes;
+ $('time20').textContent=r.minutes+' min';
+ $('stats20').replaceChildren();
+ for(const [label,n] of [['Fixed',r.fixed],['Instant',r.instant],['Now',r.floor]]){
+  const cell=document.createElement('div'),value=document.createElement('strong');
+  value.textContent=n;cell.append(label,value);$('stats20').append(cell)
+ }
+ const edge=r.latest===null?100:100*r.latest/p.deadline;
+ $('line20').style.background='linear-gradient(to right,#158472 '+edge+'%,#cd713d '+edge+'%)';
+ const summary=[r.latest===null?'No worst-case gain at this move limit.':'Last minute matching instant transfers: '+r.latest+'.',
+ r.floor+' of '+p.batch+' on time in the worst case. Start A '+r.toA+' / B '+r.toB+'.'];
+ for(const s of ['A','B']){
+  const delta=r[s].changeA;
+  summary.push('Delay '+s+' · '+(delta?'Move '+Math.abs(delta)+(delta>0?' B → A':' A → B'):'Keep split')+' · '+r[s].onTime+' on time')
+ }
+ $('story20').textContent=summary.join('\n');
+ for(const [id,step] of [['edge20',0],['over20',1]]){
+  $(id).hidden=r.latest===null;
+  $(id).onclick=()=>{slider.value=r.latest+step;drawHandoff(planShift())}
+ }
+}
+$('lag20').oninput=()=>drawHandoff(planShift());
+$('run20').onclick=()=>{
+ $('tryRisk').click();$('budget18').value=1;$('lag20').value=0;drawRescue(planShift());
+ $('edge20').click();$('handoff20').scrollIntoView({block:'start'})
+};
 function drawRescue(p){
+ drawHandoff(p);
  $('rescue18').hidden=!p.ok;
  if(!p.ok)return;
  const r=p.contingency,slider=$('budget18');
@@ -386,7 +417,7 @@ $('loadRisk').onclick=$('tryRisk').onclick=()=>{
  const fields=$('caseform').elements;
  for(const [k,v] of Object.entries({a:2,b:4,x:2,y:3,desk:'A',delay:25}))fields[k].value=v;
  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
- $('budget18').value=0;$('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
+ $('lag20').value=0;$('budget18').value=0;$('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
  $('insurance').scrollIntoView({block:'start'});
 }
 

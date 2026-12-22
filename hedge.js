@@ -80,3 +80,39 @@ export function contingency(d,n,deadline,forecast,k){
  }
  return result
 }
+
+// Waiting calls and retained work start immediately. Moved calls arrive in
+// parallel after t minutes, behind retained work. No service is preempted.
+export function handoff20(d,n,deadline,budget,minutes){
+ const capacity=(q,m,lag)=>Math.max(0,Math.floor((deadline-lag)/m)-q);
+ const worlds=['A','B'].map(s=>[capacity(d.a,d.x,s==='A'?d.delay:0),capacity(d.b,d.y,s==='B'?d.delay:0)]);
+ function solve(t,k){
+  const reachA=Math.floor((deadline-t)/d.x),reachB=Math.floor((deadline-t)/d.y);
+  function branch(i,[a,b]){
+   const j=n-i;
+   const toB=Math.max(0,Math.min(i-a,b-j,k,reachB));
+   const toA=Math.max(0,Math.min(j-b,a-i,k,reachA));
+   const move=toA-toB;
+   return {toA:i+move,toB:j-move,changeA:move,onTime:Math.min(i,a)+Math.min(j,b)+Math.abs(move)}
+  }
+  let best=null;
+  for(let i=0;i<=n;i++){
+   const A=branch(i,worlds[0]),B=branch(i,worlds[1]);
+   const floor=Math.min(A.onTime,B.onTime),moves=Math.max(Math.abs(A.changeA),Math.abs(B.changeA)),sum=A.onTime+B.onTime;
+   if(!best||floor>best.floor||floor===best.floor&&(sum>best.sum||sum===best.sum&&(moves<best.moves||moves===best.moves&&Math.abs(n-2*i)<Math.abs(n-2*best.toA))))
+    best={floor,moves,sum,toA:i,toB:n-i,A,B}
+  }
+  return best
+ }
+ const fixed=solve(0,0).floor,instant=solve(0,budget).floor;
+ let lo=0,hi=deadline;
+ if(instant>fixed){
+  while(lo<hi){
+   const mid=Math.ceil((lo+hi)/2);
+   if(solve(mid,budget).floor>=instant)lo=mid;else hi=mid-1
+  }
+ }
+ const t=Math.min(deadline,minutes);
+ return {...solve(t,budget),minutes:t,instant,fixed,budget,latest:instant===fixed?null:lo,
+  assumption:'Delay known before service. Parallel transfers arrive after the selected minutes, behind retained work. Two fixed-rate desks. Simulation only.'}
+}

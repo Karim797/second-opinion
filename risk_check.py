@@ -7,6 +7,13 @@ with sync_playwright() as pw:
   p.set_default_timeout(4500)
   p.goto('http://127.0.0.1:8000/')
   p.wait_for_selector('#breakEven')
+  p.click('#run20')
+  assert p.input_value('#lag20')=='42'
+  assert '12 of 12' in p.inner_text('#story20')
+  p.click('#over20')
+  assert '11 of 12' in p.inner_text('#story20')
+  assert p.evaluate("""async()=>{let tools={};(await import('./site-actions.js')).registerActions({register:a=>tools[a.name]=a});let r=tools.plan_shift.execute().handoff;return r.latest===42&&r.minutes===43&&r.floor===11}""")
+  if os.getenv('CAPTURE_RC20'):p.locator('#handoff20').screenshot(path='Demo20-'+str(w)+'.png',style='header{visibility:hidden}')
   p.click('#tryRisk')
   assert p.locator('#outcomes b').all_inner_texts()==['12 / 12 on time','11 / 12 on time']
   p.click('#optimal18')

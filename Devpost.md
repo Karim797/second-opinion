@@ -1,6 +1,10 @@
 # Second Opinion
 
-Should you trust a queue recommendation if moving just one call could break the deadline?
+A supervisor has twelve calls, two desks and a forecast that could be wrong. With a single move, a 42-minute handoff can still meet all twelve deadlines. One minute later, the best worst-case count drops to eleven.
+
+## The minute a plan breaks
+
+Choose **Run a transfer stress test**. Look at both delayed desks. Select **One minute later**, then **Test the limit**. Ask the dispatcher “What is the latest transfer arrival that preserves the instant result?” and compare the tool output with the card.
 
 ## When should you distrust history?
 
