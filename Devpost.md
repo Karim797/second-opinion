@@ -1,5 +1,9 @@
 # Second Opinion
 
+## What is the smallest change that fixes my split?
+
+Run the transfer stress test, choose **Challenge this plan** and set A to 0. The nearest optimal starting split moves 9 calls to A before service. Start at A = 12 and the advice reverses to 3 calls toward B. These initial edits leave the later one-call transfer limit unchanged. The plan_shift action returns this comparison in startingReview.
+
 ## Can you disprove the recommendation?
 
 Run the transfer stress test and choose **Challenge this plan** at minute 42. A separate calculation checks 74 outcomes across 13 starting splits with one transfer allowed. Compare A = 0 with A = 9 and export the checked splits as CSV. This verifies the schedule under the stated assumptions. Actual arrivals may differ.

@@ -1,4 +1,4 @@
-import {verifyPlan} from './verify-plan.js';
+import {verifyPlan,nearestStart} from './verify-plan.js';
 import {handoff20} from './hedge.js';
 import assert from 'node:assert/strict';
 let count=0;
@@ -6,7 +6,16 @@ for(const batch of [1,4,12,31,500])for(const deadline of [1,15,45,1440])for(cons
  const inputs={a:2,b:4,x:2,y:3,delay};
  const handoff=handoff20(inputs,batch,deadline,k,t),p={inputs,batch,deadline,handoff};
  const check=verifyPlan(p);assert(check.verified);
+ const opt=check.outcomes.filter(x=>x.floor===check.best);
+ for(const x of check.outcomes){
+  const fix=nearestStart(check,x.start);
+  assert.equal(fix.gain,check.best-x.floor);
+  assert.equal(fix.targetA+fix.targetB,batch);
+  assert.equal(Math.abs(fix.changeA),Math.min(...opt.map(o=>Math.abs(o.start-x.start))));
+  assert.equal(check.outcomes[fix.targetA].floor,check.best)
+ }
  handoff.A.onTime++;
+ assert(!nearestStart(verifyPlan(p),0).verified);
  assert(!verifyPlan(p).verified);count++
 }
 console.log(count,'plans and deliberately altered branch results verified')

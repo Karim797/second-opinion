@@ -1,4 +1,4 @@
-import {verifyPlan} from './verify-plan.js';
+import {verifyPlan,nearestStart} from './verify-plan.js';
 import {handoff20,hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
@@ -149,6 +149,13 @@ export function planShift(){
  const plan=allocate(inputs,$('batch').valueAsNumber,$('deadline').valueAsNumber);
  return {ok:true,inputs,...plan,handoff:handoff20(inputs,plan.batch,plan.deadline,Math.min(plan.batch,$('budget18').valueAsNumber),$('lag20').valueAsNumber),contingency:contingency(inputs,plan.batch,plan.deadline,plan.stress.best.toA,Math.min(plan.batch,$('budget18').valueAsNumber)),recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
  }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
+}
+export function checkedShift(){
+ const p=planShift();
+ if(!p.ok)return p;
+ const check=verifyPlan(p);
+ const selected=$('proof21').hidden?p.handoff.toA:$('split21').valueAsNumber;
+ return {...p,startingReview:nearestStart(check,selected)}
 }
 let pinned=null;
 function plotSplits(plan){
@@ -346,6 +353,10 @@ function drawHandoff(p){
   s.oninput=()=>{
    const x=check.outcomes[s.valueAsNumber],gap=check.best-x.floor;
    $('compare21').textContent='Start A '+x.start+' / B '+(plan.batch-x.start)+'\nDelay A → '+x.A+' on time\nDelay B → '+x.B+' on time\n'+(gap?gap+' below best in the worst case.':'Matches the best guarantee.')
+   const fix=nearestStart(check,x.start);
+   if(fix.verified&&fix.changeA){
+    $('compare21').textContent+='\nBefore service, reassign '+Math.abs(fix.changeA)+(fix.changeA>0?' from B to A':' from A to B')+' → A '+fix.targetA+' / B '+fix.targetB+'. Fewest initial changes to reach '+fix.bestFloor+'. Later transfer limit stays '+r.budget+'.'
+   }
   };s.oninput();
   $('file21').onclick=()=>{
    if(!check.verified)return;

@@ -15,6 +15,11 @@ with sync_playwright() as pw:
   assert '74 branch' in p.inner_text('#counts21')
   p.fill('#split21','0')
   assert 'below best' in p.inner_text('#compare21')
+  assert 'reassign 9 from B to A' in p.inner_text('#compare21')
+  assert p.evaluate("""async()=>{let tools={};(await import('./site-actions.js')).registerActions({register:a=>tools[a.name]=a});let v=tools.plan_shift.execute().startingReview;return v.verified&&v.gain===9&&v.targetA===9&&v.startA===0}""")
+  p.fill('#split21','12')
+  assert 'reassign 3 from A to B' in p.inner_text('#compare21')
+  p.fill('#split21','0')
   with p.expect_download() as exp:p.click('#file21')
   import csv
   audit=list(csv.DictReader(exp.value.path().read_text().splitlines()))

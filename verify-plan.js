@@ -32,3 +32,14 @@ export function verifyPlan(p){
  }
  return {verified:valid&&best===r.floor&&outcomes[r.toA]?.floor===best&&r.toA+r.toB===n,best,ties,checked,outcomes}
 }
+
+// Change the initial assignment only. The later transfer budget stays fixed.
+export function nearestStart(check,start){
+ if(!check.verified||!Number.isInteger(start)||!check.outcomes[start])return {verified:false};
+ const rows=check.outcomes,initial=rows[start];
+ const target=rows.filter(o=>o.floor===check.best).reduce((a,b)=>
+   Math.abs(b.start-start)<Math.abs(a.start-start)?b:a);
+ return {verified:true,startA:start,startB:rows.length-1-start,currentFloor:initial.floor,
+  targetA:target.start,targetB:rows.length-1-target.start,changeA:target.start-start,
+  bestFloor:target.floor,gain:target.floor-initial.floor,checked:check.checked}
+}
