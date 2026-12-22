@@ -1,5 +1,9 @@
 # Second Opinion
 
+## Can you disprove the recommendation?
+
+Run the transfer stress test and choose **Challenge this plan** at minute 42. A separate calculation checks 74 outcomes across 13 starting splits with one transfer allowed. Compare A = 0 with A = 9 and export the checked splits as CSV. This verifies the schedule under the stated assumptions. Actual arrivals may differ.
+
 A supervisor has twelve calls, two desks and a forecast that could be wrong. With a single move, a 42-minute handoff can still meet all twelve deadlines. One minute later, the best worst-case count drops to eleven.
 
 ## The minute a plan breaks

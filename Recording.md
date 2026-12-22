@@ -1,6 +1,6 @@
 # Second Opinion · live recording plan
 
-0:00–0:15  Run the transfer stress test. Show 12 of 12 at minute 42 and 11 at minute 43. Name the instant-move assumption that the experiment removes.
+0:00–0:15  Run the transfer stress test and challenge the plan. Compare A = 0 and A = 9 at minute 42. Advance one minute to show the missed deadline.
 
 0:15–0:35  Show which desk receives the transferred call. Explain that both delays are considered before service starts.
 

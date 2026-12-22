@@ -1,3 +1,4 @@
+import {verifyPlan} from './verify-plan.js';
 import {handoff20,hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
@@ -332,6 +333,27 @@ function explainSplit(p,side){
  }
 }
 function drawHandoff(p){
+ $('proof21').hidden=true;
+ $('split21').oninput=$('file21').onclick=null;
+ $('check21').onclick=()=>{
+  const plan=planShift();if(!plan.ok)return;
+  const check=verifyPlan(plan),s=$('split21'),r=plan.handoff;
+  $('proof21').hidden=false;
+  $('verdict21').textContent=check.verified?'Verified · '+check.best+' / '+plan.batch+' in the worst case':'Mismatch · review inputs';
+  $('counts21').textContent=check.checked+' branch outcomes tested across '+check.outcomes.length+' starting splits. '+check.ties+' reach the best guarantee.';
+  $('file21').disabled=!check.verified;
+  s.max=plan.batch;s.value=r.toA;
+  s.oninput=()=>{
+   const x=check.outcomes[s.valueAsNumber],gap=check.best-x.floor;
+   $('compare21').textContent='Start A '+x.start+' / B '+(plan.batch-x.start)+'\nDelay A → '+x.A+' on time\nDelay B → '+x.B+' on time\n'+(gap?gap+' below best in the worst case.':'Matches the best guarantee.')
+  };s.oninput();
+  $('file21').onclick=()=>{
+   if(!check.verified)return;
+   const d=plan.inputs,lines=['ahead_a,ahead_b,service_a,service_b,delay,batch,deadline,transfer_minutes,max_moves,start_a,start_b,delay_a_hits,delay_b_hits,worst_case,optimal'];
+   for(const x of check.outcomes)lines.push([d.a,d.b,d.x,d.y,d.delay,plan.batch,plan.deadline,r.minutes,r.budget,x.start,plan.batch-x.start,x.A,x.B,x.floor,Number(x.floor===check.best)].join(','));
+   const a=document.createElement('a');a.download='checked-splits.csv';a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  }
+ };
  $('handoff20').hidden=!p.ok;
  if(!p.ok)return;
  const r=p.handoff,slider=$('lag20');

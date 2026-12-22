@@ -1,0 +1,34 @@
+// Exhaustive second implementation. Every feasible final split is scored
+// from its retained and transferred work, independently of the optimizer.
+export function verifyPlan(p){
+ const {inputs:d,batch:n,deadline:T,handoff:r}=p;
+ let checked=0,best=-1,ties=0,valid=true;
+ const outcomes=[];
+ for(let start=0;start<=n;start++){
+  const counts=[];
+  for(const side of ['A','B']){
+   const openA=d.a*d.x+(side==='A'?d.delay:0),openB=d.b*d.y+(side==='B'?d.delay:0);
+   function completed(initial,final,open,service){
+    const kept=Math.min(initial,final);
+    const done=Math.min(kept,Math.max(0,Math.floor((T-open)/service)));
+    const arrival=Math.max(open+kept*service,r.minutes);
+    return done+Math.min(final-kept,Math.max(0,Math.floor((T-arrival)/service)))
+   }
+   let max=-1,found=false;
+   for(let end=Math.max(0,start-r.budget);end<=Math.min(n,start+r.budget);end++){
+    const done=completed(start,end,openA,d.x)+completed(n-start,n-end,openB,d.y);
+    checked++;max=Math.max(max,done);
+    if(start===r.toA&&end===r[side].toA){
+     found=done===r[side].onTime&&end-start===r[side].changeA&&n-end===r[side].toB
+    }
+   }
+   if(start===r.toA&&(!found||max!==r[side].onTime))valid=false;
+   counts.push(max)
+  }
+  const floor=Math.min(...counts);
+  if(floor>best){best=floor;ties=0}
+  if(floor===best)ties++;
+  outcomes.push({start,A:counts[0],B:counts[1],floor})
+ }
+ return {verified:valid&&best===r.floor&&outcomes[r.toA]?.floor===best&&r.toA+r.toB===n,best,ties,checked,outcomes}
+}
