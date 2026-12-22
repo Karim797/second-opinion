@@ -2,25 +2,9 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
-## Review every change before import
+## The value of one move
 
-Save a scenario, change the batch size and reopen the file. The preview lists current and incoming values side by side. Edit the current settings while the preview is open to check how the differences change.
-
-## Check the numbers by desk
-
-Open the wrong-desk challenge, choose Delay B and expand Check the numbers by desk. Compare the time left at each desk with its workload. The forecast split finishes 6 of 12 calls on time. The protected split finishes 11.
-
-## Replay a shift your way
-
-Before revealing the delay, choose how many calls to send to desk A. The remaining calls go to B. Compare your on-time count with the locked policy and the best possible split after observing the delay. Move the slider again to explore alternatives.
-
-## Reopen a decision
-
-Save the numeric settings, delayed desk and matching pin to a small JSON file. Preview it locally before applying it. The browser recalculates the recommendation. Undo restores the previous valid scenario. No chat history, keys or uploaded shift records are exported.
-
-## Would the old plan still work?
-
-Pin a staffing split and change the delay or deadline. The pinned allocation and the recommendation are both scored against the new conditions. A different batch size suspends the comparison. The pin stays in this page session.
+Twelve calls arrive. The strongest fixed split guarantees 11 on time in the example. Start with nine at A and three at B. After the delayed desk is known, move one call away from it. All 12 fit either way if reassignment is instant and happens before service.
 
 ## A decision a supervisor can challenge
 
@@ -37,3 +21,7 @@ An in-browser dispatcher delegates to planning and review agents. Read-only acti
 ## A useful limit
 
 Across five synthetic shifts, the prior-history policy and the simple zero-delay baseline both finish 50 of 62 calls on time. A hindsight comparison reaches 53. The example shows why a supervisor should compare a forecast with a simple baseline before adopting it.
+
+## Test limits
+
+For target t and capacities a and b, eligible final A counts range from t−b through n−t+a, intersected with [0,n], provided a+b ≥ t. Expand each range by the transfer budget and intersect across both worlds. The largest feasible t gives the guarantee. The solver uses constant work for two desks. A separate exhaustive oracle verifies 16,640 small cases including zero capacity and zero delay. See test_rescue.mjs. No calls are dispatched.

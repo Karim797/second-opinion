@@ -1,4 +1,4 @@
-RC17 | Local verification · verify.py
+RC18 | Local verification · verify.py
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 
@@ -12,6 +12,8 @@ Checking test_precommit.mjs
 6912 prior-only allocation checks passed
 Checking test_recovery.mjs
 2916 recovery scenarios passed
+Checking test_rescue.mjs
+16640 two-stage plans verified against exhaustive search
 Checking test_surge.mjs
 10800 comparisons passed
 Checking fallback_check.py

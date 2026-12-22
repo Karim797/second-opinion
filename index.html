@@ -10,6 +10,16 @@
 #handoff14 #diff17{padding:12px 0;font-size:15px}
 #diff17 div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #407175;padding:8px 0}
 #diff17 strong{color:#ceff99;font-variant-numeric:tabular-nums}
+#insurance #rescue18[hidden]{display:none!important}#insurance #rescue18{scroll-margin-top:100px;margin:16px 0;padding:18px;background:#082b31;border:1px solid #497573;border-radius:17px;color:white}
+#insurance #rescue18 h3{color:white;font-size:22px;line-height:1.15;margin:10px 0}
+#insurance #rescue18 p{font:14px/1.45 system-ui;color:#d5e7e7}
+#insurance #rescue18 label,#insurance #rescue18 small{color:#8ae0cb;font-weight:650}
+#insurance #budget18{width:100%;accent-color:#caff90;padding:0;margin:8px 0;height:27px}
+#base18{font-weight:700;text-align:center;background:#205256;padding:12px;border-radius:10px}
+#branches18{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;margin-top:10px}
+#branches18 div{padding:12px;border:1px solid #487274;border-radius:10px;font-size:14px;line-height:1.55}
+#branches18 strong{display:block;color:#caff90;font-size:17px}
+#insurance #optimal18{background:#caff90;color:#103b41;font-weight:bold;border-radius:9px;padding:12px;margin:0;white-space:normal}
 </style><link rel=stylesheet href="dashboard.css"><style>body{background:#f2f6f6;color:#102e36}header{background:#f2f6f6;position:sticky;top:0;z-index:6;padding:12px 0}main{padding-top:0}main>* ,#caseform{scroll-margin-top:105px}header span:before{color:#008270}
  #banner{margin:18px 0;position:relative;isolation:isolate;padding:24px 28px;background:linear-gradient(115deg,#082f38,#075957);border-radius:20px;overflow:hidden;color:white}#banner h1{margin:4px 0;font:600 clamp(34px,5vw,57px)/1.08 system-ui;letter-spacing:-.06em;color:white}#banner .intro{color:#e0f3ef;max-width:60%;margin:10px 0 14px}#banner small{color:#a0f4db}#banner svg{position:absolute;right:0;top:0;height:100%;width:40%;z-index:-1}#banner button{margin:0;border:0;border-radius:30px;background:#cbff93;color:#113a31;padding:11px 18px}
  #presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;font-weight:bold}#presets button{font-size:14px;width:auto;background:white;color:#19514c;border:1px solid #a8c7be;border-radius:30px;padding:9px 16px;margin:0}#presets button:hover,#presets [aria-pressed=true]{background:#c7f2e7;border-color:#027260}
@@ -29,6 +39,13 @@
 <div id=flip><button id=leftRisk aria-pressed=true>Delay A</button><button id=rightRisk aria-pressed=false>Delay B</button></div>
 <div id=outcomes aria-live=polite></div>
 <p id=floor></p>
+<div id=rescue18 hidden>
+<small>BEFORE SERVICE · SIMULATION</small><h3>How much flexibility is enough?</h3>
+<p>Set a limit. The planner finds a starting split for both delays. Moves are instant, before service starts.</p>
+<label for=budget18>Maximum calls to move <output id=value18></output></label>
+<input type=range min=0 max=1 value=0 id=budget18>
+<div id=base18></div><div id=branches18></div>
+<p id=total18 role=status></p><button id=optimal18>Find minimum</button></div>
 <details id=math16 hidden><summary>Check the numbers by desk</summary>
 <div id=work16></div></details>
 <p>One desk can be delayed by up to the selected limit. Both assignments stay fixed when you switch sides. The protected plan maximizes the smaller on-time count.</p>

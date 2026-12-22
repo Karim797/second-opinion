@@ -1,4 +1,4 @@
-import {hedge,recovery} from './hedge.js';
+import {hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
 const local=['localhost','127.0.0.1','[::1]'];
@@ -146,7 +146,7 @@ export function planShift(){
  try{
  const inputs=read.handler({});
  const plan=allocate(inputs,$('batch').valueAsNumber,$('deadline').valueAsNumber);
- return {ok:true,inputs,...plan,recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
+ return {ok:true,inputs,...plan,contingency:contingency(inputs,plan.batch,plan.deadline,plan.stress.best.toA,Math.min(plan.batch,$('budget18').valueAsNumber)),recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
  }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
 }
 let pinned=null;
@@ -331,7 +331,29 @@ function explainSplit(p,side){
   title.textContent+= ' · '+total+' / '+p.batch+' on time'
  }
 }
+function drawRescue(p){
+ $('rescue18').hidden=!p.ok;
+ if(!p.ok)return;
+ const r=p.contingency,slider=$('budget18');
+ slider.max=p.batch;slider.value=r.budget;
+ $('value18').textContent='· '+r.budget;
+ $('base18').textContent='Start with '+r.toA+' at A · '+r.toB+' at B';
+ $('branches18').replaceChildren();
+ for(const s of ['A','B']){
+  const x=r[s],row=document.createElement('div'),count=document.createElement('strong');
+  const change=x.changeA?'Move '+Math.abs(x.changeA)+(x.changeA>0?' from B to A':' from A to B'):'Keep the split';
+  count.textContent=x.onTime+' / '+p.batch+' on time';
+  row.append('Delay '+s+' · '+change,count,'A '+x.toA+' · B '+x.toB);
+  $('branches18').append(row)
+ }
+ $('total18').textContent='Worst case with a fixed split: '+p.uncertainty.protected.floor+'. With this budget: '+r.floor+'. Best possible across both delays: '+r.ceiling+'.';
+ $('optimal18').textContent=r.minimumMoves?'Use minimum budget · '+r.minimumMoves:'No reassignment needed';
+ $('optimal18').disabled=r.budget===r.minimumMoves;
+ $('optimal18').onclick=()=>{slider.value=r.minimumMoves;drawRescue(planShift())}
+}
+$('budget18').oninput=()=>drawRescue(planShift());
 function showRisk(p,side){
+ drawRescue(p);
  explainSplit(p,side);
  compareOdds(p);
  const box=$('outcomes');box.replaceChildren();
@@ -364,7 +386,7 @@ $('loadRisk').onclick=$('tryRisk').onclick=()=>{
  const fields=$('caseform').elements;
  for(const [k,v] of Object.entries({a:2,b:4,x:2,y:3,desk:'A',delay:25}))fields[k].value=v;
  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
- $('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
+ $('budget18').value=0;$('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
  $('insurance').scrollIntoView({block:'start'});
 }
 

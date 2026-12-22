@@ -54,3 +54,29 @@ export function recovery(d,n,deadline){
  return {...best,target,extra:Math.max(0,target-deadline),
   tolerableDelay:best.nominal>deadline?null:deadline-best.nominal};
 }
+
+// Two-stage robust assignment. Before service starts, the actual delayed
+// desk becomes known and at most k assignments can be changed at no time cost.
+// At target t, i calls assigned to A can cover t iff t <= capA+capB and
+// t-capB <= i <= n-t+capA. Expand both intervals by k before intersecting.
+export function contingency(d,n,deadline,forecast,k){
+ const cap=(q,m,lag)=>Math.max(0,Math.floor((deadline-lag)/m)-q);
+ const worlds=['A','B'].map(side=>({
+  side,a:cap(d.a,d.x,side==='A'?d.delay:0),b:cap(d.b,d.y,side==='B'?d.delay:0)
+ }));
+ const ceiling=Math.min(n,...worlds.map(w=>w.a+w.b));
+ const a=Math.min(...worlds.map(w=>w.a)),b=Math.min(...worlds.map(w=>w.b));
+ const minimumMoves=Math.max(0,ceiling-Math.floor((n+a+b)/2));
+ const floor=Math.min(ceiling,Math.floor((n+a+b)/2)+k);
+ const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+ const start=clamp(forecast,Math.max(0,floor-b-k),Math.min(n,n-floor+a+k));
+ const result={budget:k,minimumMoves,ceiling,floor,toA:start,toB:n-start,
+  assumption:'Full delay known before service. Reassign up to budget calls instantly. Fixed rates. Simulation only.'};
+ for(const w of worlds){
+  const current=Math.min(start,w.a)+Math.min(n-start,w.b);
+  const best=Math.min(n,w.a+w.b,current+k);
+  const end=clamp(start,best-w.b,n-best+w.a);
+  result[w.side]={changeA:end-start,toA:end,toB:n-end,onTime:best,late:n-best}
+ }
+ return result
+}

@@ -1,6 +1,14 @@
 # Second Opinion
 
-## RC17 · Review every change before import
+## RC18 · The value of one move
+
+Twelve calls arrive. The strongest fixed split guarantees 11 on time in the example. Start with nine at A and three at B. After the delayed desk is known, move one call away from it. All 12 fit either way if reassignment is instant and happens before service.
+
+[Design, evidence and limits](Design.md)
+
+![Example](Flagship-360.png)
+
+## Review every change before import
 
 Save a scenario, change the batch size and reopen the file. The preview lists current and incoming values side by side. Edit the current settings while the preview is open to check how the differences change.
 

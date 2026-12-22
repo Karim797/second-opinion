@@ -9,6 +9,14 @@ with sync_playwright() as pw:
   p.wait_for_selector('#breakEven')
   p.click('#tryRisk')
   assert p.locator('#outcomes b').all_inner_texts()==['12 / 12 on time','11 / 12 on time']
+  p.click('#optimal18')
+  assert p.input_value('#budget18')=='1'
+  assert p.locator('#branches18 strong').all_text_contents()==['12 / 12 on time']*2
+  assert p.evaluate("""async()=>{let tools={};(await import('./site-actions.js')).registerActions({register:a=>tools[a.name]=a});const r=tools.plan_shift.execute().contingency;return r.floor===12&&r.toA===9&&r.A.changeA===-1&&r.B.changeA===1}""")
+  assert p.locator('#rescue18').evaluate('e=>getComputedStyle(e).display==="block"&&e.scrollWidth<=e.clientWidth')
+  if os.getenv('CAPTURE_RC18'):p.locator('#rescue18').screenshot(path='Flagship-'+str(w)+'.png',style='header{visibility:hidden}')
+  p.fill('#budget18','0')
+  assert 'budget: 11' in p.inner_text('#total18')
   p.click('#math16 summary')
   assert p.locator('#work16 p').first.evaluate('e=>getComputedStyle(e).color')=='rgb(37, 88, 91)'
   def check_math():
@@ -26,5 +34,5 @@ with sync_playwright() as pw:
   assert p.input_value('#deadline')=='47'
   assert p.locator('#outcomes b').all_inner_texts()[1]=='12 / 12 on time'
   check_math()
-  p.fill('#batch','0');assert p.is_hidden('#math16');assert p.is_disabled('#leftRisk')
+  p.fill('#batch','0');assert p.is_hidden('#math16') and p.is_hidden('#rescue18');assert p.is_disabled('#leftRisk')
   print('Robust split and agent result',w,'pass')
