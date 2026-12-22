@@ -1,6 +1,6 @@
 # Second Opinion · live recording plan
 
-0:00–0:15  Show the stress test at 42 minutes. Challenge with A = 0 then A = 12. Explain why the direction of the correction changes.
+0:00–0:15  Show the stress test at 42 minutes. Challenge with A = 0 then A = 12. Move from 42 to 43 minutes and show the time needed to recover.
 
 0:15–0:35  Show which desk receives the transferred call. Explain that both delays are considered before service starts.
 

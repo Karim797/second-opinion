@@ -383,6 +383,10 @@ function drawHandoff(p){
   const delta=r[s].changeA;
   summary.push('Delay '+s+' · '+(delta?'Move '+Math.abs(delta)+(delta>0?' B → A':' A → B'):'Keep split')+' · '+r[s].onTime+' on time')
  }
+ if(r.latest!==null){
+  const delta=r.latest-r.minutes;
+  summary.push(delta>0?delta+' min of slack before the guarantee drops.':delta===0?'At the limit. One more minute lowers the guarantee.':'Recover '+(-delta)+' min of transfer time to restore '+r.instant+' on time (+'+(r.instant-r.floor)+').')
+ }
  $('story20').textContent=summary.join('\n');
  for(const [id,step] of [['edge20',0],['over20',1]]){
   $(id).hidden=r.latest===null;

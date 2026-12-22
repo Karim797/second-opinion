@@ -1,5 +1,9 @@
 # Second Opinion
 
+## How much time can the transfer lose?
+
+Start the transfer stress test. At 30 minutes the plan can absorb 12 more minutes. At 42 there is no slack. At 43 the supervisor sees how much faster the transfer must arrive to restore the original guarantee. These are simulated outcomes.
+
 ## What is the smallest change that fixes my split?
 
 Run the transfer stress test, choose **Challenge this plan** and set A to 0. The nearest optimal starting split moves 9 calls to A before service. Start at A = 12 and the advice reverses to 3 calls toward B. These initial edits leave the later one-call transfer limit unchanged. The plan_shift action returns this comparison in startingReview.
