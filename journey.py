@@ -38,8 +38,14 @@ with sync_playwright() as w:
    assert p.input_value('#batch')=='13' and not p.is_visible('#apply14')
   upload(saved);p.wait_for_selector('#apply14')
   assert p.input_value('#batch')=='13'
+  assert '13 → 12' in p.inner_text('#diff17')
+  p.fill('#batch','14');assert '14 → 12' in p.inner_text('#diff17')
+  p.fill('#batch','0');assert 'without an undo' in p.inner_text('#diff17')
+  p.fill('#batch','13')
+  if os.getenv('CAPTURE_RC17'):p.locator('#handoff14').screenshot(path='Display-'+str(width)+'.png')
   if os.getenv('CAPTURE_RC14'):p.locator('#handoff14').screenshot(path='Focus-'+str(width)+'.png')
   p.click('#apply14');assert p.input_value('#batch')=='12' and 'Pinned · A 2' in p.inner_text('#pinResult')
+  assert p.is_hidden('#diff17')
   p.click('#undo14');assert p.input_value('#batch')=='13'
   p.fill('#batch','13');assert not p.locator('#pinResult meter').count()
   p.fill('#batch','12');p.fill('#deadline','1')

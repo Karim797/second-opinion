@@ -4,7 +4,7 @@
 
 0:15–0:35  Move to the three-minute tie, then five minutes. State which desk now finishes first.
 
-0:35–1:00  Try the wrong-desk challenge. Select Delay B. Expand Check the numbers by desk and show how the same capacity gives 6 or 11 on-time calls depending on the split.
+0:35–1:00  Save a scenario, edit the batch size and preview the file. Try the wrong-desk challenge. Select Delay B. Expand Check the numbers by desk and show how the same capacity gives 6 or 11 on-time calls depending on the split.
 
 1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
 

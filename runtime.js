@@ -188,14 +188,15 @@ function plotSplits(plan){
    item.append(meter);panel.append(item)
   }
  }
- $('pin').onclick=()=>{pinned={batch:plan.batch,toA:slider.valueAsNumber};comparePin()};
- $('forgetPin').onclick=()=>{pinned=null;comparePin()};
+ $('pin').onclick=()=>{pinned={batch:plan.batch,toA:slider.valueAsNumber};comparePin();preview17()};
+ $('forgetPin').onclick=()=>{pinned=null;comparePin();preview17()};
  comparePin();
  slider.max=plan.batch;slider.oninput=show;
  $('optimum').onclick=()=>{slider.value=best.toA;show()};
  $('optimum').onclick()
 }
 function refreshShift(){
+ preview17();
  const plan=planShift(),box=$('allocation');
  plotSplits(plan);showRisk(plan,plan.ok?plan.inputs.desk:'A');
  box.replaceChildren();$('threshold').textContent='';$('download').disabled=!plan.ok;
@@ -240,28 +241,45 @@ $('save14').onclick=()=>{
  const a=document.createElement('a');a.download='second-opinion.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 $('open14').onclick=()=>$('file14').click();
+function preview17(){
+ const box=$('diff17');
+ box.replaceChildren();box.hidden=!staged14;
+ if(!staged14)return;
+ const old=scenario14();
+ if(!validate14(old)){
+  box.textContent='Current settings are invalid. Importing will replace them without an undo snapshot.';return
+ }
+ const labels={a:'Queue A',b:'Queue B',x:'Minutes per call A',y:'Minutes per call B',desk:'Delayed desk',delay:'Delay (min)',batch:'Calls',deadline:'Deadline (min)',odds:'Forecast (%)',pin:'Pinned calls to A'};
+ for(const [k,label] of Object.entries(labels)){
+  if(old[k]===staged14[k])continue;
+  const row=document.createElement('div'),values=document.createElement('strong');
+  values.textContent=(old[k]??'None')+' → '+(staged14[k]??'None');
+  row.append(label,values);box.append(row)
+ }
+ if(!box.childElementCount)box.textContent='All settings already match.'
+}
 $('file14').onchange=async()=>{
  const f=$('file14').files[0],seq=++reading14;
- $('file14').value='';staged14=null;$('apply14').hidden=true;
+ $('file14').value='';staged14=null;preview17();$('apply14').hidden=true;
  try{
   if(!f||f.size>4096)throw Error();
   const d=JSON.parse(await f.text());
   if(seq!==reading14)return;
   if(!validate14(d))throw Error();
   const r=allocate(d,d.batch,d.deadline).stress.best;
-  staged14=d;
+  staged14=d;preview17();
   $('status14').textContent='Preview · '+d.batch+' calls / '+d.deadline+' min · '+d.desk+' delayed '+d.delay+' min ('+d.odds+'%)\nRecommended A '+r.toA+' / B '+r.toB+' · '+r.onTime+' on time. Current inputs unchanged.';
   $('apply14').hidden=false
  }catch{if(seq===reading14)$('status14').textContent='Invalid scenario. Use an exported JSON file up to 4 KB. Nothing changed.'}
 };
 $('apply14').onclick=()=>{
  if(!staged14)return;
- previous14=scenario14();if(previous14)previous14.suspended=pinned;apply14(staged14);staged14=null;$('apply14').hidden=true;
+ previous14=scenario14();if(previous14)previous14.suspended=pinned;apply14(staged14);staged14=null;preview17();$('apply14').hidden=true;
  $('undo14').hidden=!previous14;$('status14').textContent='Scenario loaded. Recommendations recalculated.'
 };
 $('undo14').onclick=()=>{
  if(!previous14)return;
- reading14++;staged14=null;$('apply14').hidden=true;apply14(previous14,previous14.suspended);previous14=null;$('undo14').hidden=true;$('status14').textContent='Previous settings restored.'
+ reading14++;staged14=null;preview17();$('apply14').hidden=true;apply14(previous14,previous14.suspended);previous14=null;$('undo14').hidden=true;$('status14').textContent='Previous settings restored.'
 };
 $('download').onclick=()=>{
  const p=planShift();if(!p.ok)return;
@@ -364,7 +382,7 @@ function compareOdds(p){
  }
  $('interval').textContent='This split maximizes expected on-time calls from '+low+'% through '+high+'% forecast confidence, including ties. You set the odds. The model does not estimate them.';
 }
-$('odds').oninput=()=>compareOdds(planShift());
+$('odds').oninput=()=>{compareOdds(planShift());preview17()};
 $('brief').onclick=()=>{
  const p=planShift();if(!p.ok)return;
  const d=p.inputs,u=p.uncertainty,s=u.sensitivity;

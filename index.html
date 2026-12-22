@@ -7,6 +7,9 @@
 #work16 h3{font-size:16px;margin:16px 0 5px}
 #work16 div{padding:7px 0;border-top:1px solid #c4ddd9;font-size:14px}
 #work16 strong{display:block;color:#006457}
+#handoff14 #diff17{padding:12px 0;font-size:15px}
+#diff17 div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #407175;padding:8px 0}
+#diff17 strong{color:#ceff99;font-variant-numeric:tabular-nums}
 </style><link rel=stylesheet href="dashboard.css"><style>body{background:#f2f6f6;color:#102e36}header{background:#f2f6f6;position:sticky;top:0;z-index:6;padding:12px 0}main{padding-top:0}main>* ,#caseform{scroll-margin-top:105px}header span:before{color:#008270}
  #banner{margin:18px 0;position:relative;isolation:isolate;padding:24px 28px;background:linear-gradient(115deg,#082f38,#075957);border-radius:20px;overflow:hidden;color:white}#banner h1{margin:4px 0;font:600 clamp(34px,5vw,57px)/1.08 system-ui;letter-spacing:-.06em;color:white}#banner .intro{color:#e0f3ef;max-width:60%;margin:10px 0 14px}#banner small{color:#a0f4db}#banner svg{position:absolute;right:0;top:0;height:100%;width:40%;z-index:-1}#banner button{margin:0;border:0;border-radius:30px;background:#cbff93;color:#113a31;padding:11px 18px}
  #presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;font-weight:bold}#presets button{font-size:14px;width:auto;background:white;color:#19514c;border:1px solid #a8c7be;border-radius:30px;padding:9px 16px;margin:0}#presets button:hover,#presets [aria-pressed=true]{background:#c7f2e7;border-color:#027260}
@@ -63,7 +66,7 @@
 <p>Save queue settings, forecast odds and a matching pin. No chat, keys or shift history.</p>
 <button id=save14>Save scenario</button> <button id=open14>Open file</button>
 <input type=file accept=".json,application/json" id=file14 hidden>
-<p id=status14 role=status></p><button id=apply14 hidden>Use these settings</button> <button id=undo14 hidden>Undo import</button>
+<p id=status14 role=status></p><div id=diff17 hidden aria-live=polite></div><button id=apply14 hidden>Use these settings</button> <button id=undo14 hidden>Undo import</button>
 </div>
 <style>#handoff14{background:#103b41;color:#e5fcf7;padding:20px;border-radius:16px;margin:18px 0}#handoff14 small{color:#8de2ce}#handoff14 h3{color:white;font-size:24px;margin:8px 0}#handoff14 button{background:#21565a;color:white;border:1px solid #81b0a4;width:auto;padding:12px;margin:4px 4px 4px 0;font-size:14px}#handoff14 #apply14,#handoff14 #save14{background:#d6ffa8;color:#123033}#handoff14 [hidden]{display:none!important}#status14:not(:empty){border-top:1px solid #57787b;padding-top:12px;white-space:pre-line}</style>
 <button id=download>Download shift plan · CSV</button>

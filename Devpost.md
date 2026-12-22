@@ -2,6 +2,10 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
+## Review every change before import
+
+Save a scenario, change the batch size and reopen the file. The preview lists current and incoming values side by side. Edit the current settings while the preview is open to check how the differences change.
+
 ## Check the numbers by desk
 
 Open the wrong-desk challenge, choose Delay B and expand Check the numbers by desk. Compare the time left at each desk with its workload. The forecast split finishes 6 of 12 calls on time. The protected split finishes 11.
