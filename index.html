@@ -50,6 +50,14 @@
 <button id=optimum>Return to recommended split</button></section>
 <style>#frontier[hidden]{display:none!important}#frontier:not([hidden]){display:block;background:#083b40;color:white;padding:20px;border-radius:16px;margin:16px 0}#frontier h3{margin:8px 0;font-size:23px;color:white}#frontier small{color:#9ff4d2}#frontier label{display:block;color:white}#frontier input{width:100%;padding:0;accent-color:#ccff89}#frontier button{background:#cfff93;color:#062e31;margin:0}#curve{display:block;width:100%;margin:10px 0}#diff{color:white}</style>
 <p id=delta></p><p id=threshold></p>
+<div id=handoff14>
+<small>SCENARIO HANDOFF &nbsp; / &nbsp; LOCAL FILE</small><h3>Reopen this decision</h3>
+<p>Save queue settings, forecast odds and a matching pin. No chat, keys or shift history.</p>
+<button id=save14>Save scenario</button> <button id=open14>Open file</button>
+<input type=file accept=".json,application/json" id=file14 hidden>
+<p id=status14 role=status></p><button id=apply14 hidden>Use these settings</button> <button id=undo14 hidden>Undo import</button>
+</div>
+<style>#handoff14{background:#103b41;color:#e5fcf7;padding:20px;border-radius:16px;margin:18px 0}#handoff14 small{color:#8de2ce}#handoff14 h3{color:white;font-size:24px;margin:8px 0}#handoff14 button{background:#21565a;color:white;border:1px solid #81b0a4;width:auto;padding:12px;margin:4px 4px 4px 0;font-size:14px}#handoff14 #apply14,#handoff14 #save14{background:#d6ffa8;color:#123033}#handoff14 [hidden]{display:none!important}#status14:not(:empty){border-top:1px solid #57787b;padding-top:12px;white-space:pre-line}</style>
 <button id=download>Download shift plan · CSV</button>
 <small>PRIORITY</small><p>Finish as many new calls as possible by the deadline. Break ties by earliest last finish, then lowest total completion time.</p>
 </article>

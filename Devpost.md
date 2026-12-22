@@ -2,6 +2,10 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
+## Reopen a decision
+
+Save the numeric settings, delayed desk and matching pin to a small JSON file. Preview it locally before applying it. The browser recalculates the recommendation. Undo restores the previous valid scenario. No chat history, keys or uploaded shift records are exported.
+
 ## Would the old plan still work?
 
 Pin a staffing split and change the delay or deadline. The pinned allocation and the recommendation are both scored against the new conditions. A different batch size suspends the comparison. The pin stays in this page session.

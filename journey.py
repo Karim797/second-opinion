@@ -26,6 +26,21 @@ with sync_playwright() as w:
   assert 'Pinned · A 2 / B 10' in p.inner_text('#pinResult')
   assert p.locator('#pinResult meter').count()==2
   if os.getenv('CAPTURE_RC13'):p.locator('#frontier').screenshot(path='Feature-'+str(width)+'.png')
+  import json
+  with p.expect_download() as download:p.click('#save14')
+  saved=json.loads(download.value.path().read_text())
+  assert saved['pin']==2 and len(saved)==11
+  def upload(d):
+   p.set_input_files('#file14',dict(name='scenario.json',mimeType='application/json',buffer=json.dumps(d).encode()))
+  p.fill('#batch','13')
+  for invalid in [dict(saved,odds=101),dict(saved,batch=-1),dict(saved,pin=13),dict(saved,key='x'),dict(saved,x=True)]:
+   upload(invalid);p.wait_for_function("document.querySelector('#status14').textContent.includes('Invalid scenario')")
+   assert p.input_value('#batch')=='13' and not p.is_visible('#apply14')
+  upload(saved);p.wait_for_selector('#apply14')
+  assert p.input_value('#batch')=='13'
+  if os.getenv('CAPTURE_RC14'):p.locator('#handoff14').screenshot(path='Focus-'+str(width)+'.png')
+  p.click('#apply14');assert p.input_value('#batch')=='12' and 'Pinned · A 2' in p.inner_text('#pinResult')
+  p.click('#undo14');assert p.input_value('#batch')=='13'
   p.fill('#batch','13');assert not p.locator('#pinResult meter').count()
   p.fill('#batch','12');p.fill('#deadline','1')
   assert p.locator('#pinResult meter').first.evaluate('m=>m.value')==0

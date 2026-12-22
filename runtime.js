@@ -213,6 +213,56 @@ function refreshShift(){
 }
 for(const id of ['batch','deadline','caseform'])$(id).addEventListener('input',refreshShift);
 $('caseform').addEventListener('submit',refreshShift);
+// Explicit file exchange. Only validated numeric inputs and the desk selection cross sessions.
+let staged14=null,previous14=null,reading14=0;
+function scenario14(){
+ const p=planShift();
+ return p.ok?{version:1,...p.inputs,batch:p.batch,deadline:p.deadline,odds:$('odds').valueAsNumber,pin:pinned?.batch===p.batch?pinned.toA:null}:null
+}
+function validate14(d){
+ const limits={a:[0,999],b:[0,999],x:[1,120],y:[1,120],delay:[0,1440],batch:[1,500],deadline:[1,1440],odds:[0,100]};
+ if(!d||d.version!==1||!['A','B'].includes(d.desk)||Object.keys(d).length!==11)return false;
+ for(const [key,[min,max]] of Object.entries(limits)){
+  if(!Number.isSafeInteger(d[key])||d[key]<min||d[key]>max)return false
+ }
+ return d.pin===null||(Number.isSafeInteger(d.pin)&&d.pin>=0&&d.pin<=d.batch)
+}
+function apply14(d,restorePin){
+ for(const k of ['a','b','x','y','delay','desk'])$('caseform').elements[k].value=d[k];
+ for(const k of ['batch','deadline','odds'])$(k).value=d[k];
+ pinned=restorePin===undefined?(d.pin===null?null:{toA:d.pin,batch:d.batch}):restorePin;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ review();refreshShift()
+}
+$('save14').onclick=()=>{
+ const d=scenario14();
+ if(!validate14(d)){$('status14').textContent='Correct the inputs before saving.';return}
+ const a=document.createElement('a');a.download='second-opinion.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+$('open14').onclick=()=>$('file14').click();
+$('file14').onchange=async()=>{
+ const f=$('file14').files[0],seq=++reading14;
+ $('file14').value='';staged14=null;$('apply14').hidden=true;
+ try{
+  if(!f||f.size>4096)throw Error();
+  const d=JSON.parse(await f.text());
+  if(seq!==reading14)return;
+  if(!validate14(d))throw Error();
+  const r=allocate(d,d.batch,d.deadline).stress.best;
+  staged14=d;
+  $('status14').textContent='Preview · '+d.batch+' calls / '+d.deadline+' min · '+d.desk+' delayed '+d.delay+' min ('+d.odds+'%)\nRecommended A '+r.toA+' / B '+r.toB+' · '+r.onTime+' on time. Current inputs unchanged.';
+  $('apply14').hidden=false
+ }catch{if(seq===reading14)$('status14').textContent='Invalid scenario. Use an exported JSON file up to 4 KB. Nothing changed.'}
+};
+$('apply14').onclick=()=>{
+ if(!staged14)return;
+ previous14=scenario14();if(previous14)previous14.suspended=pinned;apply14(staged14);staged14=null;$('apply14').hidden=true;
+ $('undo14').hidden=!previous14;$('status14').textContent='Scenario loaded. Recommendations recalculated.'
+};
+$('undo14').onclick=()=>{
+ if(!previous14)return;
+ reading14++;staged14=null;$('apply14').hidden=true;apply14(previous14,previous14.suspended);previous14=null;$('undo14').hidden=true;$('status14').textContent='Previous settings restored.'
+};
 $('download').onclick=()=>{
  const p=planShift();if(!p.ok)return;
  const lines=['scenario,policy,ahead_a,ahead_b,minutes_a,minutes_b,delayed_desk,delay_min,deadline_min,send_a,send_b,on_time,late,last_min'];
