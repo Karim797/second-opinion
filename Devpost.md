@@ -2,6 +2,10 @@
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
+## Would the old plan still work?
+
+Pin a staffing split and change the delay or deadline. The pinned allocation and the recommendation are both scored against the new conditions. A different batch size suspends the comparison. The pin stays in this page session.
+
 ## A decision a supervisor can challenge
 
 Two desks have different backlogs and service times. A dispatcher compares normal and delayed conditions. The supervisor can adjust the delay until the recommendation changes, then test every way to distribute an incoming batch.

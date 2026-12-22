@@ -22,6 +22,14 @@ with sync_playwright() as w:
   p.fill('#batch','0');assert not p.is_visible('#frontier')
   p.fill('#batch','12');p.click('#presets button:first-of-type')
   p.fill('#trial','2')
+  p.click('#pin')
+  assert 'Pinned · A 2 / B 10' in p.inner_text('#pinResult')
+  assert p.locator('#pinResult meter').count()==2
+  if os.getenv('CAPTURE_RC13'):p.locator('#frontier').screenshot(path='Feature-'+str(width)+'.png')
+  p.fill('#batch','13');assert not p.locator('#pinResult meter').count()
+  p.fill('#batch','12');p.fill('#deadline','1')
+  assert p.locator('#pinResult meter').first.evaluate('m=>m.value')==0
+  p.click('#forgetPin');assert not p.inner_text('#pinResult')
   if os.getenv("CAPTURE_RC12"):p.locator('#frontier').screenshot(path='Replay12-'+str(width)+'.png')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   print(width,'journey passed')

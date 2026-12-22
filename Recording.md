@@ -4,7 +4,7 @@
 
 0:15–0:35  Move to the three-minute tie, then five minutes. State which desk now finishes first.
 
-0:35–1:00  Open Plan. Move the split marker to two calls at A. Compare on-time totals, then restore the recommendation.
+0:35–1:00  Open Plan. Move two calls to A and pin that split. Change the deadline. Show how both allocations perform under these new conditions.
 
 1:00–1:30  Ask the live dispatcher to explain the current plan. Show an actual tool result and the consent boundary.
 

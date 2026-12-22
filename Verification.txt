@@ -1,4 +1,4 @@
-RC12 | Selected local results from python verify.py
+RC13 | Local results incl. separate runs of remaining scripts after parallel run stalled for Cloud9 and Cognizant
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 
@@ -23,14 +23,13 @@ Checking replay_check.py
 Checking odds_check.py
 360 confidence slider, agent snapshot and export passed
 1280 confidence slider, agent snapshot and export passed
-Checking risk_check.py
+Checking risk_check.py (remaining checks passed separately)
 Robust split and agent result 360 pass
 Robust split and agent result 1280 pass
-Checking test_browser.py
+Checking test_browser.py with both servers
 360 passed
 1280 passed
 Checking journey.py
 360 journey passed
 768 journey passed
 1366 journey passed
-Decision checks passed. Run the official public model check separately.

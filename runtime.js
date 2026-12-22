@@ -149,6 +149,7 @@ export function planShift(){
  return {ok:true,inputs,...plan,recovery:recovery(inputs,plan.batch,plan.deadline),uncertainty:hedge(inputs,plan.batch,plan.deadline,plan.stress.best.toA,$('odds').valueAsNumber)}
  }catch{return {ok:false,reason:'Check the desk, batch and deadline inputs.'}}
 }
+let pinned=null;
 function plotSplits(plan){
  const box=$('frontier'), slider=$('trial');
  box.hidden=!plan.ok;
@@ -166,6 +167,30 @@ function plotSplits(plan){
   const note=gap?gap+' fewer on time than recommended.':lag?'Same count, but finishes '+lag+' min later.':row.toA===best.toA?'Recommended split.':row.totalMinutes>best.totalMinutes?'Same finish, more total waiting.':'Equivalent outcome.';
   $('diff').textContent=row.onTime+' of '+plan.batch+' on time · last finish '+row.lastMinute+' min. '+note
  }
+ function comparePin(){
+  const panel=$('pinResult');
+  panel.replaceChildren();
+  $('forgetPin').hidden=!pinned;
+  if(!pinned)return;
+  if(pinned.batch!==plan.batch){
+   panel.textContent='Pinned for '+pinned.batch+' calls. Restore that batch size or pin a new split.';
+   return
+  }
+  const old=rows[pinned.toA];
+  const delta=best.onTime-old.onTime,minutes=old.lastMinute-best.lastMinute;
+  const title=document.createElement('strong');
+  title.textContent=delta?delta+' more on time by switching':minutes?'Same on-time count · finish '+minutes+' min earlier':'Same on-time count and finish time';
+  panel.append(title,document.createTextNode('Both plans use the current queues, delay and deadline.'));
+  for(const [label,r] of [['Pinned',old],['Recommended',best]]){
+   const item=document.createElement('div'),meter=document.createElement('meter');
+   item.textContent=label+' · A '+r.toA+' / B '+r.toB+' · '+r.onTime+' on time · '+r.lastMinute+' min';
+   meter.max=plan.batch;meter.value=r.onTime;meter.setAttribute('aria-label',label+' calls on time');
+   item.append(meter);panel.append(item)
+  }
+ }
+ $('pin').onclick=()=>{pinned={batch:plan.batch,toA:slider.valueAsNumber};comparePin()};
+ $('forgetPin').onclick=()=>{pinned=null;comparePin()};
+ comparePin();
  slider.max=plan.batch;slider.oninput=show;
  $('optimum').onclick=()=>{slider.value=best.toA;show()};
  $('optimum').onclick()
@@ -237,6 +262,7 @@ $('rightRisk').onclick=()=>showRisk(planShift(),'B');
 $('loadRisk').onclick=$('tryRisk').onclick=()=>{
  const fields=$('caseform').elements;
  for(const [k,v] of Object.entries({a:2,b:4,x:2,y:3,desk:'A',delay:25}))fields[k].value=v;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
  $('odds').value=80;$('batch').value=12;$('deadline').value=45;review();refreshShift();
  $('insurance').scrollIntoView({block:'start'});
 }

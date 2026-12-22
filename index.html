@@ -45,7 +45,9 @@
 <h3>What if you move one call?</h3>
 <svg viewBox="0 0 500 94" id=curve role=img aria-label="Number on time as more calls go to A"></svg>
 <label for=trial id=splitName></label><input id=trial type=range min=0 step=1>
-<p id=diff role=status></p><button id=optimum>Return to recommended split</button></section>
+<p id=diff role=status></p><div id=bench><button type=button id=pin>Pin this split</button><button id=forgetPin type=button hidden>Clear pin</button><div id=pinResult role=status></div></div>
+<style>#bench{margin:12px 0;border-top:1px solid #427073;padding-top:12px}#bench #pin,#bench #forgetPin{width:auto;font-size:14px;background:#12565d;color:white;border:1px solid #609396;padding:10px 13px}#bench #forgetPin[hidden]{display:none}#pinResult{font-size:15px;line-height:1.5;margin-top:12px}#pinResult div{margin:10px 0}#pinResult meter{display:block;width:100%;height:15px}#pinResult strong{color:#daffaf;display:block;font-size:18px}</style>
+<button id=optimum>Return to recommended split</button></section>
 <style>#frontier[hidden]{display:none!important}#frontier:not([hidden]){display:block;background:#083b40;color:white;padding:20px;border-radius:16px;margin:16px 0}#frontier h3{margin:8px 0;font-size:23px;color:white}#frontier small{color:#9ff4d2}#frontier label{display:block;color:white}#frontier input{width:100%;padding:0;accent-color:#ccff89}#frontier button{background:#cfff93;color:#062e31;margin:0}#curve{display:block;width:100%;margin:10px 0}#diff{color:white}</style>
 <p id=delta></p><p id=threshold></p>
 <button id=download>Download shift plan · CSV</button>

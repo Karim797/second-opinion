@@ -1,6 +1,12 @@
 # Second Opinion
 
-## RC12 · Quick start
+## RC13 · Would the old plan still work?
+
+Pin a staffing split and change the delay or deadline. The pinned allocation and the recommendation are both scored against the new conditions. A different batch size suspends the comparison. The pin stays in this page session.
+
+![RC13 feature](Feature-1366.png)
+
+## Quick start
 
 Should you trust a queue recommendation if moving just one call could break the deadline?
 
