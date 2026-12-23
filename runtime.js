@@ -353,6 +353,11 @@ function drawHandoff(p){
    $('counts21').textContent+=' Independently checked · minute '+b.minute+' → '+b.before+' on time, minute '+(b.minute+1)+' → '+b.after+'.'
   }
   $('file21').disabled=!check.verified;
+  s.disabled=!check.outcomes.length;
+  if(s.disabled){
+   $('counts21').textContent='Check the transfer time and move limit.';
+   $('compare21').textContent='';s.oninput=$('file21').onclick=null;return
+  }
   s.max=plan.batch;s.value=r.toA;
   s.oninput=()=>{
    const x=check.outcomes[s.valueAsNumber],gap=check.best-x.floor;

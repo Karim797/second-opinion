@@ -23,3 +23,13 @@ for(const batch of [1,4,12,31,500])for(const deadline of [1,15,45,1440])for(cons
  assert(!verifyPlan(p).verified);count++
 }
 console.log(count,'plans and deliberately altered branch results verified')
+
+{
+ const inputs={a:2,b:4,x:2,y:3,delay:25};
+ const handoff=handoff20(inputs,12,45,1,3);
+ for(const patch of [{minutes:-1},{minutes:46},{minutes:0.5},{budget:-1},{budget:13},{budget:1.5},{sum:999},{moves:999}]){
+  const check=verifyPlan({inputs,batch:12,deadline:45,handoff:{...handoff,...patch}});
+  assert.equal(check.verified,false);
+  assert.equal(nearestStart(check,0).verified,false)
+ }
+}

@@ -36,13 +36,20 @@ function verifyAt(p){
 // The optimized cutoff is a separate claim. Recompute guarantees independently
 // at the proposed boundary and one minute beyond, using the exhaustive scorer.
 export function verifyPlan(p){
- const result=verifyAt(p),h=p.handoff,t=h.latest;
+ const h=p.handoff,t=h.latest;
+ // Reject impossible transfer constraints before enumerating splits.
+ if(!Number.isInteger(h.minutes)||h.minutes<0||h.minutes>p.deadline||
+    !Number.isInteger(h.budget)||h.budget<0||h.budget>p.batch)
+  return {verified:false,checked:0,outcomes:[],ties:0};
+ const result=verifyAt(p);
  const floorAt=(minutes,budget=h.budget)=>verifyAt({...p,handoff:{...h,minutes,budget}}).best;
  const instant=floorAt(0),fixed=floorAt(0,0);
  const valid=Number.isInteger(t)&&t>=0&&t<p.deadline;
  const before=valid?floorAt(t):null,after=valid?floorAt(t+1):null;
  result.boundary={minute:t,before,after,instant,fixed};
- result.verified=result.verified&&h.instant===instant&&h.fixed===fixed&&
+ result.verified=result.verified&&h.sum===h.A.onTime+h.B.onTime&&
+  h.moves===Math.max(Math.abs(h.A.changeA),Math.abs(h.B.changeA))&&
+  h.instant===instant&&h.fixed===fixed&&
   (t===null?instant===fixed:valid&&instant>fixed&&before===instant&&after<instant);
  return result
 }
