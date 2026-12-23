@@ -33,6 +33,32 @@ function verifyAt(p){
  return {verified:valid&&best===r.floor&&outcomes[r.toA]?.floor===best&&r.toA+r.toB===n,best,ties,checked,outcomes}
 }
 
+// Build a concrete, synthetic service trace for the chosen branches.
+// Step each retained call, then each arriving transfer, in FIFO order.
+function replaySchedule(p){
+ const {inputs:d,batch:n,deadline,handoff:h}=p;
+ return ['A','B'].map(delayed=>{
+  const desks=['A','B'].map(desk=>{
+   const initial=desk==='A'?h.toA:h.toB,final=h[delayed][desk==='A'?'toA':'toB'];
+   const kept=Math.min(initial,final),incoming=final-kept;
+   const service=desk==='A'?d.x:d.y;
+   const open=(desk==='A'?d.a:d.b)*service+(desk===delayed?d.delay:0);
+   let clock=open,onTime=0,firstLate=null,lastOnTime=null,transferFinish=null;
+   for(let i=0;i<final;i++){
+    const moved=i>=kept;
+    if(i===kept&&incoming)clock=Math.max(clock,h.minutes);
+    clock+=service;
+    if(moved)transferFinish=clock;
+    if(clock<=deadline){onTime++;lastOnTime=clock}
+    else if(!firstLate)firstLate={minute:clock,kind:moved?'transfer':'retained',minutesLate:clock-deadline};
+   }
+   return {desk,initial,final,retained:kept,transferredIn:incoming,transferredOut:initial-kept,
+    availableAt:open,onTime,late:final-onTime,firstLate,lastOnTime,lastFinish:final?clock:null,transferFinish}
+  });
+  return {delayed,onTime:desks.reduce((s,d)=>s+d.onTime,0),late:desks.reduce((s,d)=>s+d.late,0),desks}
+ })
+}
+
 // The optimized cutoff is a separate claim. Recompute guarantees independently
 // at the proposed boundary and one minute beyond, using the exhaustive scorer.
 export function verifyPlan(p){
@@ -42,7 +68,13 @@ export function verifyPlan(p){
     !Number.isInteger(h.budget)||h.budget<0||h.budget>p.batch)
   return {verified:false,checked:0,outcomes:[],ties:0};
  const result=verifyAt(p);
- const floorAt=(minutes,budget=h.budget)=>verifyAt({...p,handoff:{...h,minutes,budget}}).best;
+ // Each distinct time/budget pair needs at most one exhaustive pass.
+ const floors=new Map([[h.minutes+':'+h.budget,result.best]]);
+ const floorAt=(minutes,budget=h.budget)=>{
+  const key=minutes+':'+budget;
+  if(!floors.has(key))floors.set(key,verifyAt({...p,handoff:{...h,minutes,budget}}).best);
+  return floors.get(key)
+ };
  const instant=floorAt(0),fixed=floorAt(0,0);
  const valid=Number.isInteger(t)&&t>=0&&t<p.deadline;
  const before=valid?floorAt(t):null,after=valid?floorAt(t+1):null;
@@ -51,6 +83,11 @@ export function verifyPlan(p){
   h.moves===Math.max(Math.abs(h.A.changeA),Math.abs(h.B.changeA))&&
   h.instant===instant&&h.fixed===fixed&&
   (t===null?instant===fixed:valid&&instant>fixed&&before===instant&&after<instant);
+ if(result.verified){
+  const branches=replaySchedule(p);
+  result.verified=branches.every(b=>b.onTime===h[b.delayed].onTime&&b.onTime+b.late===p.batch);
+  if(result.verified)result.schedule={deadline:p.deadline,arrival:h.minutes,startA:h.toA,startB:h.toB,branches};
+ }
  return result
 }
 

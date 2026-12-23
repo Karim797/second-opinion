@@ -1,5 +1,13 @@
 # Second Opinion
 
+## See the call that misses the deadline
+
+At minute 42 in **Run a transfer stress test**, challenge the plan. Both simulated delay branches finish all twelve calls on time. Move one minute later, challenge again, and inspect the separate FIFO schedule of each desk. In the example, a retained call at desk B finishes at minute 46, one minute past the deadline. The schedule is withheld if the audit fails. The local read-only `plan_shift` action exposes the same result in `scheduleReview`.
+
+[Competition candidate tests and measurements](Competition-Upgrade.md).
+
+![Synthetic minute-43 verified completion trace](Competition-Preview.png)
+
 ## Prove the last safe minute
 
 Choose the transfer stress test and challenge the plan. The audit now checks the instant and fixed guarantees and tests the proposed cutoff and the next minute independently. A wrong cutoff blocks verified export even if the current allocation looks right. The result applies to the model assumptions only.

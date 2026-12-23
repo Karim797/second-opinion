@@ -30,4 +30,5 @@ with ExitStack() as stack:
     for port in (8000,8001):serve(port,'server.py')
     for case in ['fallback_check','replay_check','odds_check','risk_check','test_browser']:run(py,case+'.py')
     run(py,'journey.py')
+    run(py,'schedule_browser.py')
 print('Decision checks passed. Run the official public model check separately.')

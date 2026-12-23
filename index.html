@@ -70,7 +70,19 @@
 <div id=audit21><button id=check21>Challenge this plan</button>
 <div id=proof21 hidden><strong id=verdict21 role=status></strong><p id=counts21></p>
 <label for=split21>Test another starting split</label><input id=split21 type=range min=0 max=12>
-<div id=compare21 aria-live=polite></div><button id=file21>Export checked splits · CSV</button></div></div>
+<div id=compare21 aria-live=polite></div><button id=file21>Export checked splits · CSV</button>
+<div id=schedule25 hidden></div></div></div>
+<style>
+#schedule25{scroll-margin-top:90px;margin:16px 0 0;padding-top:14px;border-top:1px solid #547577}
+#insurance #schedule25 h3{margin:0 0 5px;color:#edfbe8}
+#schedule25 .scheduleCards25{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:9px}
+#schedule25 .scheduleCards25 section{display:block;min-width:0;border:1px solid #547577;border-radius:10px;padding:10px;background:#153f47}
+#schedule25 section strong{display:block;color:#caff91;font-size:16px;margin-bottom:9px}
+#schedule25 section div{padding:8px 0;border-top:1px solid #547577}
+#schedule25 section div[data-late=true] b{color:#ffc0a8}
+#schedule25 progress{display:block;width:100%;height:10px;accent-color:#caff91;margin-top:6px}
+#schedule25 section p{font-size:13px;margin:6px 0 0;line-height:1.4;overflow-wrap:anywhere}
+</style>
 <style>#audit21{background:#0b343b;border-radius:13px;padding:14px;margin:12px 0;color:white}
 #insurance #audit21 button{margin:0;background:#caff91;color:#102e36;font-weight:bold}
 #insurance #proof21 p,#insurance #proof21 label{color:#c5e8e3}

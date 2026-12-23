@@ -155,7 +155,7 @@ export function checkedShift(){
  if(!p.ok)return p;
  const check=verifyPlan(p);
  const selected=$('proof21').hidden?p.handoff.toA:$('split21').valueAsNumber;
- return {...p,startingReview:nearestStart(check,selected)}
+ return {...p,startingReview:nearestStart(check,selected),scheduleReview:check.verified?check.schedule:null}
 }
 let pinned=null;
 function plotSplits(plan){
@@ -339,8 +339,37 @@ function explainSplit(p,side){
   title.textContent+= ' · '+total+' / '+p.batch+' on time'
  }
 }
+function drawSchedule25(schedule){
+ const box=$('schedule25');box.replaceChildren();box.hidden=!schedule;
+ if(!schedule)return;
+ const h=document.createElement('h3');h.textContent='Verified completion trace';
+ const p=document.createElement('p');p.textContent='Recommended split A '+schedule.startA+' / B '+schedule.startB+' · Synthetic FIFO · Deadline '+schedule.deadline+' min · Transfer arrives at '+schedule.arrival+' min.';
+ box.append(h,p);
+ const cards=document.createElement('div');cards.className='scheduleCards25';box.append(cards);
+ for(const branch of schedule.branches){
+  const panel=document.createElement('section'),title=document.createElement('strong');
+  panel.dataset.delayed=branch.delayed;
+  title.textContent='Delay '+branch.delayed+' · '+branch.onTime+' on time / '+branch.late+' late';
+  panel.append(title);
+  for(const desk of branch.desks){
+   const row=document.createElement('div'),label=document.createElement('b'),detail=document.createElement('p');
+   label.textContent='Desk '+desk.desk+' · '+desk.onTime+'/'+desk.final+' on time';
+   const bar=document.createElement('progress');bar.max=Math.max(1,desk.final);bar.value=desk.onTime;
+   bar.setAttribute('aria-label',label.textContent);
+   const timing=[];
+   if(desk.transferredIn)timing.push(desk.transferredIn+' in · last transfer finishes at '+desk.transferFinish+' min');
+   if(desk.transferredOut)timing.push(desk.transferredOut+' out');
+   if(desk.firstLate)timing.push('First late '+desk.firstLate.kind+' call at '+desk.firstLate.minute+' min (+'+desk.firstLate.minutesLate+' min)');
+   else timing.push(desk.lastFinish===null?'No new calls':'All finish by '+desk.lastFinish+' min');
+   detail.textContent=timing.join(' · ');if(desk.late)row.dataset.late='true';
+   row.append(label,bar,detail);panel.append(row);
+  }
+  cards.append(panel);
+ }
+}
 function drawHandoff(p){
  $('proof21').hidden=true;
+ drawSchedule25(null);
  $('split21').oninput=$('file21').onclick=null;
  $('check21').onclick=()=>{
   const plan=planShift();if(!plan.ok)return;
@@ -353,6 +382,7 @@ function drawHandoff(p){
    $('counts21').textContent+=' Independently checked · minute '+b.minute+' → '+b.before+' on time, minute '+(b.minute+1)+' → '+b.after+'.'
   }
   $('file21').disabled=!check.verified;
+  drawSchedule25(check.verified?check.schedule:null);
   s.disabled=!check.outcomes.length;
   if(s.disabled){
    $('counts21').textContent='Check the transfer time and move limit.';

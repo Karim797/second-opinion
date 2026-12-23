@@ -1,6 +1,8 @@
 # Second Opinion · live recording plan
 
-0:00–0:15  Show the stress test at 42 minutes. Challenge with A = 0 then A = 12. Move from 42 to 43 minutes and show the time needed to recover.
+0:00–0:10  Open in the audited 42-minute stress test. Both branches show 12/12 on time. Click One minute later then Challenge this plan. The guarantee drops to 11/12; point at desk B’s first late call (46 min, one minute beyond deadline).
+
+0:10–0:15  Return to the verified 42-minute plan, challenge A = 0 and A = 12, and show how much reassignment restores the guarantee.
 
 0:15–0:35  Show which desk receives the transferred call. Explain that both delays are considered before service starts.
 
