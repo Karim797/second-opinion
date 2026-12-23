@@ -43,6 +43,17 @@ for(const batch of [1,4,8])for(const deadline of [5,12,21])for(const delay of [0
   assert.equal(brute(p,r.target).floor,batch);
   if(r.target>deadline)assert(brute(p,r.target-1).floor<batch)
  }
+ const f=r.fixedDeadline;
+ assert.equal(f.accepted+f.overflow,batch);
+ assert.equal(f.toA+f.toB,f.accepted);
+ for(let n=1;n<=batch;n++){
+  const answer=brute({...p,batch:n});
+  assert.equal(answer.floor===n,n<=f.accepted);
+  if(n===f.accepted){
+   assert.equal(answer.floors[f.toA],n);
+   assert.deepEqual(f.rangeA,[answer.floors.indexOf(n),answer.floors.lastIndexOf(n)])
+  }
+ }
  count++
 }
 const inputs={a:0,b:0,x:3,y:3,delay:24},batch=12,deadline=30, handoff=handoff20(inputs,batch,deadline,4,3);

@@ -53,17 +53,31 @@ function solve(d,n,T,k,t,edgeStart){
 // moves in each direction (including service slots after the arrival time).
 // Intersect those intervals. This removes the start-split scan from the
 // minimum-deadline binary search without relying on the chosen witness.
-function canCoverAll(d,n,T,k,t){
+function feasibleStart(d,n,T,k,t){
  const moveA=Math.min(k,Math.floor((T-t)/d.x)),moveB=Math.min(k,Math.floor((T-t)/d.y));
  let low=0,high=n;
  for(let da=0;da<=d.delay;da++){
   const [a,b]=caps(d,T,da,d.delay-da);
   const finalLow=Math.max(0,n-b),finalHigh=Math.min(n,a);
-  if(finalLow>finalHigh)return false;
+  if(finalLow>finalHigh)return null;
   low=Math.max(low,finalLow-moveA);high=Math.min(high,finalHigh+moveB);
-  if(low>high)return false
+  if(low>high)return null
  }
- return true
+ return {low,high}
+}
+function canCoverAll(...args){return feasibleStart(...args)!==null}
+// Removing one call from a feasible plan preserves feasibility. Search the
+// largest admissible subset without extending the service deadline.
+function fixedDeadline(d,n,T,k,t){
+ let lo=0,hi=n;
+ while(lo<hi){
+  const mid=Math.ceil((lo+hi)/2);
+  if(canCoverAll(d,mid,T,k,t))lo=mid;else hi=mid-1
+ }
+ const {low,high}=feasibleStart(d,lo,T,k,t);
+ const toA=Math.min(high,Math.max(low,Math.floor(lo/2)));
+ return {accepted:lo,overflow:n-lo,toA,toB:lo-toA,deadline:T,
+  transferLimit:Math.min(k,lo),arrival:t,rangeA:[low,high]}
 }
 // Independent discrete-time scorer: enumerate every feasible final split and
 // simulate retained/arriving calls with a separate service-slot expression.
@@ -95,7 +109,7 @@ export function sharedDelay26(p){
   while(lo<hi){const mid=Math.floor((lo+hi)/2);if(canCoverAll(d,n,mid,h.budget,h.minutes))hi=mid;else lo=mid+1}
   target=lo
  }
- return {...r,verified,edgeGuarantee:h.floor,target,extra:target===null?null:target-T,
+ return {...r,verified,fixedDeadline:verified?fixedDeadline(d,n,T,h.budget,h.minutes):null,edgeGuarantee:h.floor,target,extra:target===null?null:target-T,
   delayBudget:d.delay,deadline:T,batch:n,moveLimit:h.budget,arrival:h.minutes,
   assumption:'Synthetic whole-minute delay allocations with delay A + delay B <= incident budget; known before service; parallel transfers arrive at the given time. Tie-break uses sum, not probabilities.'}
 }

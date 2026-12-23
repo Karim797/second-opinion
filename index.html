@@ -75,6 +75,12 @@
   <label for=sharedSlider26>Distribute the same incident minutes</label><input id=sharedSlider26 type=range min=0 max=24>
   <div id=sharedSplit26></div><div id=sharedBars26></div>
   <p id=sharedRepair26></p><button id=adoptShared26>Test the minimum recovered deadline</button>
+  <aside id="fixed27" hidden>
+    <strong>Deadline locked · protect the largest possible batch</strong>
+    <p id="intake27" role="status"></p>
+    <button id="preview27">Simulate reduced intake</button>
+    <p id="receipt27" hidden></p>
+  </aside>
   <small>Synthetic integer-minute delays. The full delay budget is a shared total, not an assumed probability.</small>
  </div>
 </div>
@@ -86,6 +92,9 @@
 #shared26 #sharedVerdict26{font:bold 20px/1.35 system-ui;color:#d5fca0}
 #insurance #shared26 p,#insurance #shared26 label{color:#dbefe6;line-height:1.4}
 #insurance #shared26 small{display:block;color:#b9d8cd;line-height:1.4;margin-top:8px;letter-spacing:0}
+#insurance #fixed27{background:#173f38;color:#e6ffad;padding:12px;border:1px solid #92c7a1;border-radius:12px;margin:10px 0;display:block}
+#insurance #fixed27[hidden],#insurance #fixed27 [hidden]{display:none}
+#insurance #fixed27 #preview27{background:#daff9b;color:#102921}
 #shared26 input{width:100%;accent-color:#ffd49a;padding:0}
 #sharedSplit26{font:bold 15px system-ui;color:#ffd49a;margin:8px 0}
 #sharedBars26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}

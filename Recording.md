@@ -1,6 +1,6 @@
 # Second Opinion · live recording plan
 
-0:00–0:10  Open Challenge a hidden joint delay. “The old plan guarantees 12/12. Can we break it?” Show the shared-delay witness A=1/B=23 with 11/12, then click Test the minimum recovered deadline for 12/12. The stress-test scenario is synthetic.
+0:00–0:10  “We can’t move the deadline. Who is still waiting?” Show 12 requested, 11 protected and one outside the plan. Run the reduced simulation while keeping the 30-minute deadline visible. Compare the one-minute extension.
 
 0:10–0:15  Open the separate original transfer stress test at minute 42, challenge A = 0 and A = 12, and show the verified deadline.
 

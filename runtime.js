@@ -377,6 +377,22 @@ function showShared26(){
  $('sharedVerdict26').textContent=r.verified?'Endpoint guarantee '+r.edgeGuarantee+'/'+p.batch+' → joint-delay guarantee '+r.best.floor+'/'+p.batch:'Witness mismatch. Review inputs.';
  $('sharedProof26').textContent=r.checked+' start/distribution combinations · '+r.distributions+' full-budget distributions · best possible capacity bound '+r.ceiling+'/'+p.batch+'. '+(r.best.floor===r.ceiling?'The robust plan reaches the capacity bound.':'The transfer constraints may reduce the guarantee below capacity.');
  $('sharedRepair26').textContent=r.target===null?'No full guarantee within the 1,440-minute deadline limit.':r.extra?'Add '+r.extra+' min for a full guarantee across all distributions (deadline '+r.target+').':'All calls already fit every distribution.';
+ const fixed=r.fixedDeadline;
+ $('fixed27').hidden=!fixed;$('receipt27').hidden=true;
+ $('preview27').onclick=null;
+ if(fixed){
+  $('intake27').textContent='Keep '+fixed.deadline+' min · accept '+fixed.accepted+'/'+p.batch+
+   ' · overflow '+fixed.overflow+'. Start A '+fixed.toA+' / B '+fixed.toB+'. Overflow needs separate review. No calls moved.';
+  $('preview27').hidden=!fixed.accepted||!fixed.overflow;
+  $('preview27').onclick=()=>{
+   // Re-run the full search on the smaller batch. Keep the original demand visible.
+   const trial=sharedDelay26({...p,batch:fixed.accepted,handoff:{...p.handoff,toA:fixed.toA,budget:fixed.transferLimit}});
+   $('receipt27').hidden=false;
+   $('receipt27').textContent=trial.verified&&trial.edge.floor===fixed.accepted?
+    'Confirmed '+trial.edge.floor+'/'+fixed.accepted+' within '+fixed.deadline+' min across '+trial.distributions+
+    ' delay splits. '+fixed.overflow+' still outside this plan.':'Could not verify this allocation.'
+  }
+ }
  const slider=$('sharedSlider26');slider.max=r.delayBudget;slider.value=r.edge.worst.delayA;
  slider.disabled=!r.verified;
  function draw(){

@@ -15,7 +15,12 @@ with sync_playwright() as w:
   assert '12/12 on time' in p.inner_text('#sharedBars26')
   r=p.evaluate("""async()=>{const t={};(await import('./site-actions.js')).registerActions({register:a=>t[a.name]=a});return t.plan_shift.execute().sharedDelayReview}""")
   assert r['verified'] and r['best']['floor']==11 and r['target']==31
+  assert r['fixedDeadline']['accepted']==11 and r['fixedDeadline']['overflow']==1
+  p.click('#preview27')
+  assert 'Confirmed 11/11 within 30 min' in p.inner_text('#receipt27')
+  assert p.input_value('#batch')=='12' and p.input_value('#deadline')=='30'
   p.click('#adoptShared26')
+  assert p.is_hidden('#receipt27') and p.is_hidden('#preview27')
   assert p.input_value('#deadline')=='31'
   assert 'joint-delay guarantee 12/12' in p.inner_text('#sharedVerdict26')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

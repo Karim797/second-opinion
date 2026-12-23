@@ -1,5 +1,11 @@
 # Second Opinion
 
+## Keep the deadline and expose overflow
+
+Choose **Challenge a hidden joint delay** and select **Simulate reduced intake**. With a 30-minute deadline the sample protects 11 of 12 calls starting at A 5 / B 6. One remains outside the plan. Compare with the 31-minute alternative. The original demand stays visible.
+
+[Research and test scope](Field-Review.md)
+
 ## Shared-delay red team · robust allocation
 
 **Challenge a hidden joint delay** asks whether a plan remains safe when both desks share the same incident. Explore every integer allocation of a fixed delay budget, calculate the best worst-case on-time count, inspect the adversarial witness, and find the smallest deadline extension restoring full coverage. The local read-only `plan_shift` action returns `sharedDelayReview`.
