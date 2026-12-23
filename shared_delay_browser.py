@@ -16,12 +16,18 @@ with sync_playwright() as w:
   r=p.evaluate("""async()=>{const t={};(await import('./site-actions.js')).registerActions({register:a=>t[a.name]=a});return t.plan_shift.execute().sharedDelayReview}""")
   assert r['verified'] and r['best']['floor']==11 and r['target']==31
   assert r['fixedDeadline']['accepted']==11 and r['fixedDeadline']['overflow']==1
+  assert r['exposure']['missed']==16 and r['exposure']['total']==25
+  assert p.locator('#bins28 button').count()==25
+  p.locator('#bins28 button').first.click()
+  assert p.input_value('#sharedSlider26')=='0'
+  p.click('#next28');assert p.input_value('#sharedSlider26')=='1'
   p.click('#preview27')
   assert 'Confirmed 11/11 within 30 min' in p.inner_text('#receipt27')
   assert p.input_value('#batch')=='12' and p.input_value('#deadline')=='30'
   p.click('#adoptShared26')
   assert p.is_hidden('#receipt27') and p.is_hidden('#preview27')
   assert p.input_value('#deadline')=='31'
+  assert p.is_hidden('#next28') and '0 of 25' in p.inner_text('#summary28')
   assert 'joint-delay guarantee 12/12' in p.inner_text('#sharedVerdict26')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   p.fill('#deadline','32');assert p.is_hidden('#shared26')

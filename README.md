@@ -1,5 +1,13 @@
 # Second Opinion
 
+## Which delays break the plan?
+
+Choose **Explore joint delays**. The chart marks splits that miss the deadline in orange. Choose any bar or **Next missed deadline** to inspect the two desks. Compare the fixed deadline with a one-minute extension.
+
+[Evaluation and limitations](Evaluation.md)
+
+![Local demonstration](Field-Preview.png)
+
 ## Keep the deadline and expose overflow
 
 Choose **Challenge a hidden joint delay** and select **Simulate reduced intake**. With a 30-minute deadline the sample protects 11 of 12 calls starting at A 5 / B 6. One remains outside the plan. Compare with the 31-minute alternative. The original demand stays visible.

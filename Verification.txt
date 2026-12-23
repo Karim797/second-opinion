@@ -50,3 +50,5 @@ Complete local verify.py exit 0. See Competition-Upgrade.md for measured results
 RC26 · 23 December 2026: verify.py exit 0; 324 independent simulation scenarios; 325 showcase combinations, endpoint 12/12 vs shared 11/12, +1 minute restores 12/12. All three browser widths passed. No external model conformance. Details in Advanced-Upgrade.md.
 
 RC27 · 23 December 2026 · verify.py exit 0. Chromium 158 widths 360, 768, 1366. 324 independent simulation scenarios with every smaller batch checked. The fixed 30-minute sample accepts 11 of 12, A 5 and B 6. See Field-Review.md for limitations.
+
+RC28 · 23 December 2026 · Local verify.py exit 0. Browser journeys passed at 360, 768 and 1366 px. See Evaluation.md for research limits and separate model checks.

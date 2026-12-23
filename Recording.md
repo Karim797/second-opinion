@@ -1,6 +1,6 @@
 # Second Opinion · live recording plan
 
-0:00–0:10  “We can’t move the deadline. Who is still waiting?” Show 12 requested, 11 protected and one outside the plan. Run the reduced simulation while keeping the 30-minute deadline visible. Compare the one-minute extension.
+0:00–0:10  Open the map. “Both endpoints pass. Sixteen splits in between fail.” Select a short bar, jump to a miss, then test minute 31. Keep the change from 16 to zero visible.
 
 0:10–0:15  Open the separate original transfer stress test at minute 42, challenge A = 0 and A = 12, and show the verified deadline.
 

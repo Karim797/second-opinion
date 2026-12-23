@@ -96,6 +96,22 @@ function verifyWitness(p,start,w){
  }
  return best===w.onTime&&chosen===w.onTime&&w.toB===n-w.toA&&w.changeA===w.toA-start
 }
+// Count exact failures across all boundary distributions. Counts are not probabilities.
+export function exposure28(p,review){
+ check(p);
+ if(!review.verified)return null;
+ const bins=[],d=p.inputs.delay,size=Math.ceil((d+1)/25);
+ let missed=0,peak=0,first=null;
+ for(let a=0;a<=d;a++){
+  const x=sharedScenario26(p,review,a),late=p.batch-x.robust.onTime;
+  if(a%size===0)bins.push({from:a,to:a,at:a,late:0});
+  const bin=bins.at(-1);bin.to=a;
+  if(late>bin.late){bin.late=late;bin.at=a}
+  if(late){missed++;first??=a}
+  peak=Math.max(peak,late)
+ }
+ return {missed,total:d+1,peak,first,bins}
+}
 export function sharedDelay26(p){
  check(p);
  const {inputs:d,batch:n,deadline:T,handoff:h}=p;
@@ -109,9 +125,11 @@ export function sharedDelay26(p){
   while(lo<hi){const mid=Math.floor((lo+hi)/2);if(canCoverAll(d,n,mid,h.budget,h.minutes))hi=mid;else lo=mid+1}
   target=lo
  }
- return {...r,verified,fixedDeadline:verified?fixedDeadline(d,n,T,h.budget,h.minutes):null,edgeGuarantee:h.floor,target,extra:target===null?null:target-T,
+ const review={...r,verified,fixedDeadline:verified?fixedDeadline(d,n,T,h.budget,h.minutes):null,edgeGuarantee:h.floor,target,extra:target===null?null:target-T,
   delayBudget:d.delay,deadline:T,batch:n,moveLimit:h.budget,arrival:h.minutes,
   assumption:'Synthetic whole-minute delay allocations with delay A + delay B <= incident budget; known before service; parallel transfers arrive at the given time. Tie-break uses sum, not probabilities.'}
+ review.exposure=exposure28(p,review);
+ return review
 }
 export function sharedScenario26(p,review,da){
  check(p);

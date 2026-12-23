@@ -43,6 +43,10 @@ for(const batch of [1,4,8])for(const deadline of [5,12,21])for(const delay of [0
   assert.equal(brute(p,r.target).floor,batch);
   if(r.target>deadline)assert(brute(p,r.target-1).floor<batch)
  }
+ const misses=Array.from({length:delay+1},(_,a)=>batch-b.count(r.best.toA,a,delay-a));
+ assert.equal(r.exposure.missed,misses.filter(Boolean).length);
+ assert.equal(r.exposure.peak,Math.max(...misses));
+ for(const bin of r.exposure.bins)assert.equal(misses[bin.at],Math.max(...misses.slice(bin.from,bin.to+1)));
  const f=r.fixedDeadline;
  assert.equal(f.accepted+f.overflow,batch);
  assert.equal(f.toA+f.toB,f.accepted);
@@ -62,3 +66,21 @@ assert.equal(r.edgeGuarantee,12);assert.equal(r.best.floor,11);assert.equal(r.ce
 assert.equal(r.best.worst.delayA,1);assert.equal(r.best.worst.delayB,23);assert.equal(brute(p).floor,11);
 assert.equal(brute(p,31).floor,12);
 console.log(count,'shared-delay plans checked against independent event simulation; endpoint 12, joint delay 11, +1 min restores 12');
+for(const delay of [25,26,60,99,720,1440]){
+ const inputs={a:4,b:7,x:2,y:5,delay},batch=500,deadline=900;
+ const p={inputs,batch,deadline,handoff:handoff20(inputs,batch,deadline,75,25)};
+ const r=sharedDelay26(p),bins=r.exposure.bins;
+ assert(bins.length<=25);let pos=0,missed=0;
+ for(const bin of bins){
+  assert.equal(bin.from,pos);let worst=0;
+  for(;pos<=bin.to;pos++){
+   const loss=batch-sharedScenario26(p,r,pos).robust.onTime;
+   if(loss)missed++;
+   worst=Math.max(worst,loss)
+  }
+  assert.equal(worst,bin.late);
+  assert.equal(batch-sharedScenario26(p,r,bin.at).robust.onTime,worst)
+ }
+ assert.equal(pos,delay+1);assert.equal(missed,r.exposure.missed);
+}
+console.log('6 grouped maps checked through 1441 distributions')

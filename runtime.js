@@ -395,8 +395,32 @@ function showShared26(){
  }
  const slider=$('sharedSlider26');slider.max=r.delayBudget;slider.value=r.edge.worst.delayA;
  slider.disabled=!r.verified;
+ const map=$('map28'),bins=$('bins28'),e=r.exposure;
+ bins.replaceChildren();map.hidden=!e;$('next28').onclick=null;
+ if(e){
+  $('summary28').textContent=e.missed+' of '+e.total+' splits miss the deadline · up to '+e.peak+' late';
+  $('axis28').replaceChildren(...(r.delayBudget?['All delay at B','All delay at A']:['No delay']).map(t=>{
+   const s=document.createElement('span');s.textContent=t;return s
+  }));
+  for(const b of e.bins){
+   const key=document.createElement('button');key.type='button';key.dataset.late=String(b.late>0);
+   key.title='A '+b.from+(b.to===b.from?'':'–'+b.to)+' min · '+b.late+' late at A '+b.at+' min';
+   key.setAttribute('aria-label',key.title);
+   key.onclick=()=>{slider.value=b.at;draw()};bins.append(key)
+  }
+  $('next28').hidden=!e.missed;
+  $('next28').onclick=()=>{
+   for(let i=1;i<=e.total;i++){
+    const a=(slider.valueAsNumber+i)%e.total;
+    if(sharedScenario26(p,r,a).robust.onTime<p.batch){slider.value=a;draw();break}
+   }
+  }
+ }
+
  function draw(){
   const x=sharedScenario26(p,r,slider.valueAsNumber);
+  e.bins.forEach((b,i)=>bins.children[i].setAttribute('aria-pressed',String(x.delayA>=b.from&&x.delayA<=b.to)));
+  slider.setAttribute('aria-valuetext','A '+x.delayA+' minutes, B '+x.delayB+' minutes, '+(p.batch-x.robust.onTime)+' late');
   $('sharedSplit26').textContent='Delay A '+x.delayA+' min · Delay B '+x.delayB+' min';
   const box=$('sharedBars26');box.replaceChildren();
   for(const [label,row,start] of [['Endpoint plan',x.edge,r.edge],['Shared-delay plan',x.robust,r.best]]){

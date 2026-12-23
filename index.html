@@ -38,7 +38,7 @@
  #presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;font-weight:bold}#presets button{font-size:14px;width:auto;background:white;color:#19514c;border:1px solid #a8c7be;border-radius:30px;padding:9px 16px;margin:0}#presets button:hover,#presets [aria-pressed=true]{background:#c7f2e7;border-color:#027260}
  #caseform article,#report{border-radius:18px;box-shadow:0 6px 16px #012c3510}#caseform article{background:white;border:1px solid #d4e2df;border-top:4px solid #138c81}#caseform article+article{border-top-color:#6a72cb}#caseform input,#caseform select{border-radius:9px;background:#f6fafa;color:#16353a}#report{background:#0d3540}#caseform button{background:#006a60;border-radius:10px}
  @media(max-width:720px){#banner{padding:18px}#banner svg{opacity:.17;width:75%}#banner .intro{max-width:none}#presets{gap:5px}#presets button{padding:9px;font-size:13px}#presets span{width:100%}header{gap:5px}header nav{gap:10px}header a{font-size:13px}}</style><main><header><span>OPERATIONS LAB</span><nav><a href="#caseform">Compare</a><a href="#surge">Plan</a><a href="#replay">Replay CSV</a><a href="#assistant">Ask agents</a></nav></header><div id=banner><svg viewBox="0 0 380 210" aria-hidden="true"><path d="M0 0v210M0 0h380" stroke="#bfffea" opacity=".09"/><path d="M25 0v210M0 25h380" stroke="#bfffea" opacity=".09"/><path d="M50 0v210M0 50h380" stroke="#bfffea" opacity=".09"/><path d="M75 0v210M0 75h380" stroke="#bfffea" opacity=".09"/><path d="M100 0v210M0 100h380" stroke="#bfffea" opacity=".09"/><path d="M125 0v210M0 125h380" stroke="#bfffea" opacity=".09"/><path d="M150 0v210M0 150h380" stroke="#bfffea" opacity=".09"/><path d="M175 0v210M0 175h380" stroke="#bfffea" opacity=".09"/><path d="M200 0v210M0 200h380" stroke="#bfffea" opacity=".09"/><path d="M225 0v210M0 225h380" stroke="#bfffea" opacity=".09"/><path d="M250 0v210M0 250h380" stroke="#bfffea" opacity=".09"/><path d="M275 0v210M0 275h380" stroke="#bfffea" opacity=".09"/><path d="M300 0v210M0 300h380" stroke="#bfffea" opacity=".09"/><path d="M325 0v210M0 325h380" stroke="#bfffea" opacity=".09"/><path d="M350 0v210M0 350h380" stroke="#bfffea" opacity=".09"/><path d="M375 0v210M0 375h380" stroke="#bfffea" opacity=".09"/><g fill="none" stroke-width="4"><path stroke="#80ddca" d="M5 149H80Q110 149 133 107T188 66H363"/><path stroke="#caff89" d="M5 111H74C168 111 148 169 236 169S304 96 367 96"/></g><circle cx="80" cy="149" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="188" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="236" cy="169" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="344" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/></svg><small>QUEUE SIMULATOR &nbsp; / &nbsp; DECISION LAB</small><h1>Second Opinion</h1>
-<p class=intro>Choose the desk that finishes first. Test how much delay would change your decision.</p><button id=run20>Run a transfer stress test →</button> <button id=runShared26>Challenge a hidden joint delay →</button> <button id=tryRisk>Try the wrong-desk challenge →</button></div><div id=presets><span>Load a scenario</span><button data-values="2,4,4,3,A,5">Delay flips winner</button><button data-values="5,2,3,3,B,4">Tied queues</button><button data-values="9,4,4,3,B,7">Peak hour</button></div><div id=modeNote role=status hidden><span id=modeText></span> <button id=retryGraph>Retry network check</button></div><div class=grid>
+<p class=intro>Two desks. One deadline. Find the delay that breaks your plan.</p><div id=actions28><button id=runShared26>Explore joint delays →</button><button id=run20>Stress-test transfers</button><button id=tryRisk>Wrong-desk challenge</button></div></div><div id=presets><span>Load a scenario</span><button data-values="2,4,4,3,A,5">Delay flips winner</button><button data-values="5,2,3,3,B,4">Tied queues</button><button data-values="9,4,4,3,B,7">Peak hour</button></div><div id=modeNote role=status hidden><span id=modeText></span> <button id=retryGraph>Retry network check</button></div><div class=grid>
 <form id=caseform><section>
 <article><small>01 / DESK A</small><label>Calls ahead<input name=a type=number required min=0 max=999 value=2></label><label>Minutes per call<input name=x type=number required min=1 max=120 value=4></label></article>
 <article><small>02 / DESK B</small><label>Calls ahead<input name=b type=number required min=0 max=999 value=4></label><label>Minutes per call<input name=y type=number required min=1 max=120 value=3></label></article></section>
@@ -72,6 +72,13 @@
  <div id=shared26 hidden>
   <h3>What if both desks share the incident?</h3>
   <p id=sharedVerdict26 role=status></p><p id=sharedProof26></p>
+  <div id=map28 hidden>
+    <strong id=summary28></strong>
+    <div id=bins28></div>
+    <div id=axis28></div>
+    <p id=legend28>Each bar shows the worst split in its range. Select a bar to inspect it. Counts show scenarios, not likelihood.</p>
+    <button id=next28>Next missed deadline →</button>
+  </div>
   <label for=sharedSlider26>Distribute the same incident minutes</label><input id=sharedSlider26 type=range min=0 max=24>
   <div id=sharedSplit26></div><div id=sharedBars26></div>
   <p id=sharedRepair26></p><button id=adoptShared26>Test the minimum recovered deadline</button>
@@ -95,6 +102,21 @@
 #insurance #fixed27{background:#173f38;color:#e6ffad;padding:12px;border:1px solid #92c7a1;border-radius:12px;margin:10px 0;display:block}
 #insurance #fixed27[hidden],#insurance #fixed27 [hidden]{display:none}
 #insurance #fixed27 #preview27{background:#daff9b;color:#102921}
+#banner #actions28{display:flex;flex-wrap:wrap;gap:9px;max-width:62%}
+#banner #actions28 button{width:auto;margin:0;padding:11px 15px;font-size:15px}
+#banner #actions28 #runShared26{background:#d3ff96;color:#123b37}
+#banner #actions28 button:not(#runShared26){background:#103f45;color:#f0fffb;border:1px solid #87b9ae}
+@media(max-width:720px){#banner #actions28{max-width:none}#banner #actions28 button{font-size:13px;padding:10px 11px}#banner #actions28 #runShared26{width:100%}#banner svg{opacity:.1}}
+#insurance #map28{background:#0a2928;padding:14px;border-radius:12px;margin:14px 0;border:1px solid #52766c}
+#insurance #summary28{color:#fff0c9;font:700 18px system-ui}
+#bins28{display:flex;height:70px;align-items:flex-end;gap:3px;margin:12px 0 6px}
+#insurance #bins28 button{flex:1;min-width:0;background:#8fe8c8;padding:0;margin:0;border:0;border-radius:4px 4px 0 0;height:25px}
+#insurance #bins28 button[data-late=true]{background:#ffaf83;height:60px}
+#insurance #bins28 button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#insurance #axis28{display:flex;justify-content:space-between;color:#c1e0d6;font:12px system-ui}
+#insurance #map28 #legend28{font:13px/1.45 system-ui;color:#d6e8df}
+#insurance #map28 #next28{background:#ffcf9b;color:#173331;width:auto;margin:0;padding:10px 14px}
+#insurance #map28[hidden],#insurance #map28 [hidden]{display:none}
 #shared26 input{width:100%;accent-color:#ffd49a;padding:0}
 #sharedSplit26{font:bold 15px system-ui;color:#ffd49a;margin:8px 0}
 #sharedBars26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
