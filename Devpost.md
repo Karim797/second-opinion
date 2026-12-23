@@ -1,5 +1,11 @@
 # Second Opinion
 
+## Shared-delay red team · robust allocation
+
+**Challenge a hidden joint delay** asks whether a plan remains safe when both desks share the same incident. Explore every integer allocation of a fixed delay budget, calculate the best worst-case on-time count, inspect the adversarial witness, and find the smallest deadline extension restoring full coverage. The local read-only `plan_shift` action returns `sharedDelayReview`.
+
+[RC26 measurements, tests and limitations](Advanced-Upgrade.md).
+
 ## See the call that misses the deadline
 
 At minute 42 in **Run a transfer stress test**, challenge the plan. Both simulated delay branches finish all twelve calls on time. Move one minute later, challenge again, and inspect the separate FIFO schedule of each desk. In the example, a retained call at desk B finishes at minute 46, one minute past the deadline. The schedule is withheld if the audit fails. The local read-only `plan_shift` action exposes the same result in `scheduleReview`.

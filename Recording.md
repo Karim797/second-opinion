@@ -1,8 +1,8 @@
 # Second Opinion · live recording plan
 
-0:00–0:10  Open in the audited 42-minute stress test. Both branches show 12/12 on time. Click One minute later then Challenge this plan. The guarantee drops to 11/12; point at desk B’s first late call (46 min, one minute beyond deadline).
+0:00–0:10  Open Challenge a hidden joint delay. “The old plan guarantees 12/12. Can we break it?” Show the shared-delay witness A=1/B=23 with 11/12, then click Test the minimum recovered deadline for 12/12. The stress-test scenario is synthetic.
 
-0:10–0:15  Return to the verified 42-minute plan, challenge A = 0 and A = 12, and show how much reassignment restores the guarantee.
+0:10–0:15  Open the separate original transfer stress test at minute 42, challenge A = 0 and A = 12, and show the verified deadline.
 
 0:15–0:35  Show which desk receives the transferred call. Explain that both delays are considered before service starts.
 

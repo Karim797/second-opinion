@@ -46,3 +46,5 @@ Decision checks passed. Run the official public model check separately.
 Competition candidate · 23 December 2026
 Complete local verify.py exit 0. See Competition-Upgrade.md for measured results and limits.
 540 new synthetic schedule cases and existing 540 plan checks passed. Schedule and local read-only action checked at 360, 768, 1366. No live model check.
+
+RC26 · 23 December 2026: verify.py exit 0; 324 independent simulation scenarios; 325 showcase combinations, endpoint 12/12 vs shared 11/12, +1 minute restores 12/12. All three browser widths passed. No external model conformance. Details in Advanced-Upgrade.md.

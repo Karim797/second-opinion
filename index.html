@@ -38,7 +38,7 @@
  #presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;font-weight:bold}#presets button{font-size:14px;width:auto;background:white;color:#19514c;border:1px solid #a8c7be;border-radius:30px;padding:9px 16px;margin:0}#presets button:hover,#presets [aria-pressed=true]{background:#c7f2e7;border-color:#027260}
  #caseform article,#report{border-radius:18px;box-shadow:0 6px 16px #012c3510}#caseform article{background:white;border:1px solid #d4e2df;border-top:4px solid #138c81}#caseform article+article{border-top-color:#6a72cb}#caseform input,#caseform select{border-radius:9px;background:#f6fafa;color:#16353a}#report{background:#0d3540}#caseform button{background:#006a60;border-radius:10px}
  @media(max-width:720px){#banner{padding:18px}#banner svg{opacity:.17;width:75%}#banner .intro{max-width:none}#presets{gap:5px}#presets button{padding:9px;font-size:13px}#presets span{width:100%}header{gap:5px}header nav{gap:10px}header a{font-size:13px}}</style><main><header><span>OPERATIONS LAB</span><nav><a href="#caseform">Compare</a><a href="#surge">Plan</a><a href="#replay">Replay CSV</a><a href="#assistant">Ask agents</a></nav></header><div id=banner><svg viewBox="0 0 380 210" aria-hidden="true"><path d="M0 0v210M0 0h380" stroke="#bfffea" opacity=".09"/><path d="M25 0v210M0 25h380" stroke="#bfffea" opacity=".09"/><path d="M50 0v210M0 50h380" stroke="#bfffea" opacity=".09"/><path d="M75 0v210M0 75h380" stroke="#bfffea" opacity=".09"/><path d="M100 0v210M0 100h380" stroke="#bfffea" opacity=".09"/><path d="M125 0v210M0 125h380" stroke="#bfffea" opacity=".09"/><path d="M150 0v210M0 150h380" stroke="#bfffea" opacity=".09"/><path d="M175 0v210M0 175h380" stroke="#bfffea" opacity=".09"/><path d="M200 0v210M0 200h380" stroke="#bfffea" opacity=".09"/><path d="M225 0v210M0 225h380" stroke="#bfffea" opacity=".09"/><path d="M250 0v210M0 250h380" stroke="#bfffea" opacity=".09"/><path d="M275 0v210M0 275h380" stroke="#bfffea" opacity=".09"/><path d="M300 0v210M0 300h380" stroke="#bfffea" opacity=".09"/><path d="M325 0v210M0 325h380" stroke="#bfffea" opacity=".09"/><path d="M350 0v210M0 350h380" stroke="#bfffea" opacity=".09"/><path d="M375 0v210M0 375h380" stroke="#bfffea" opacity=".09"/><g fill="none" stroke-width="4"><path stroke="#80ddca" d="M5 149H80Q110 149 133 107T188 66H363"/><path stroke="#caff89" d="M5 111H74C168 111 148 169 236 169S304 96 367 96"/></g><circle cx="80" cy="149" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="188" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="236" cy="169" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/><circle cx="344" cy="66" r="8" fill="#113942" stroke="#d9ffbd" stroke-width="4"/></svg><small>QUEUE SIMULATOR &nbsp; / &nbsp; DECISION LAB</small><h1>Second Opinion</h1>
-<p class=intro>Choose the desk that finishes first. Test how much delay would change your decision.</p><button id=run20>Run a transfer stress test →</button> <button id=tryRisk>Try the wrong-desk challenge →</button></div><div id=presets><span>Load a scenario</span><button data-values="2,4,4,3,A,5">Delay flips winner</button><button data-values="5,2,3,3,B,4">Tied queues</button><button data-values="9,4,4,3,B,7">Peak hour</button></div><div id=modeNote role=status hidden><span id=modeText></span> <button id=retryGraph>Retry network check</button></div><div class=grid>
+<p class=intro>Choose the desk that finishes first. Test how much delay would change your decision.</p><button id=run20>Run a transfer stress test →</button> <button id=runShared26>Challenge a hidden joint delay →</button> <button id=tryRisk>Try the wrong-desk challenge →</button></div><div id=presets><span>Load a scenario</span><button data-values="2,4,4,3,A,5">Delay flips winner</button><button data-values="5,2,3,3,B,4">Tied queues</button><button data-values="9,4,4,3,B,7">Peak hour</button></div><div id=modeNote role=status hidden><span id=modeText></span> <button id=retryGraph>Retry network check</button></div><div class=grid>
 <form id=caseform><section>
 <article><small>01 / DESK A</small><label>Calls ahead<input name=a type=number required min=0 max=999 value=2></label><label>Minutes per call<input name=x type=number required min=1 max=120 value=4></label></article>
 <article><small>02 / DESK B</small><label>Calls ahead<input name=b type=number required min=0 max=999 value=4></label><label>Minutes per call<input name=y type=number required min=1 max=120 value=3></label></article></section>
@@ -67,6 +67,33 @@
 <div id=line20></div>
 <div id=story20 aria-live=polite></div>
 <button id=edge20>Test the limit</button> <button id=over20>One minute later</button>
+<div id=sharedPanel26>
+ <button id=checkShared26>Red-team the delay assumption</button>
+ <div id=shared26 hidden>
+  <h3>What if both desks share the incident?</h3>
+  <p id=sharedVerdict26 role=status></p><p id=sharedProof26></p>
+  <label for=sharedSlider26>Distribute the same incident minutes</label><input id=sharedSlider26 type=range min=0 max=24>
+  <div id=sharedSplit26></div><div id=sharedBars26></div>
+  <p id=sharedRepair26></p><button id=adoptShared26>Test the minimum recovered deadline</button>
+  <small>Synthetic integer-minute delays. The full delay budget is a shared total, not an assumed probability.</small>
+ </div>
+</div>
+<style>
+#banner #runShared26{background:#ffd49a;color:#17332e;margin:4px 6px 6px 0}
+#sharedPanel26{margin:15px 0;border:1px solid #638a85;border-radius:12px;padding:12px;background:#103933}
+#insurance #checkShared26,#insurance #adoptShared26{background:#ffd49a;color:#193630;font-weight:bold}
+#shared26{scroll-margin-top:100px}#insurance #shared26 h3{color:#e7ffe4;margin:12px 0 5px}
+#shared26 #sharedVerdict26{font:bold 20px/1.35 system-ui;color:#d5fca0}
+#insurance #shared26 p,#insurance #shared26 label{color:#dbefe6;line-height:1.4}
+#insurance #shared26 small{display:block;color:#b9d8cd;line-height:1.4;margin-top:8px;letter-spacing:0}
+#shared26 input{width:100%;accent-color:#ffd49a;padding:0}
+#sharedSplit26{font:bold 15px system-ui;color:#ffd49a;margin:8px 0}
+#sharedBars26{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+#sharedBars26 div{padding:9px;border:1px solid #73918e;border-radius:8px;background:#194d43}
+#sharedBars26 strong{display:block;color:#e2fbe1}
+#sharedBars26 progress{display:block;width:100%;height:12px;accent-color:#c9ff91;margin:6px 0}
+#sharedBars26 p{font-size:13px;margin:0}
+</style>
 <div id=audit21><button id=check21>Challenge this plan</button>
 <div id=proof21 hidden><strong id=verdict21 role=status></strong><p id=counts21></p>
 <label for=split21>Test another starting split</label><input id=split21 type=range min=0 max=12>

@@ -1,4 +1,5 @@
 import {verifyPlan,nearestStart} from './verify-plan.js';
+import {sharedDelay26,sharedScenario26} from './shared-delay.js';
 import {handoff20,hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
@@ -155,7 +156,8 @@ export function checkedShift(){
  if(!p.ok)return p;
  const check=verifyPlan(p);
  const selected=$('proof21').hidden?p.handoff.toA:$('split21').valueAsNumber;
- return {...p,startingReview:nearestStart(check,selected),scheduleReview:check.verified?check.schedule:null}
+ return {...p,startingReview:nearestStart(check,selected),scheduleReview:check.verified?check.schedule:null,
+  sharedDelayReview:sharedDelay26(p)}
 }
 let pinned=null;
 function plotSplits(plan){
@@ -367,7 +369,45 @@ function drawSchedule25(schedule){
   cards.append(panel);
  }
 }
+function showShared26(){
+ const p=planShift();
+ if(!p.ok)return;
+ const r=sharedDelay26(p),panel=$('shared26');
+ panel.hidden=false;
+ $('sharedVerdict26').textContent=r.verified?'Endpoint guarantee '+r.edgeGuarantee+'/'+p.batch+' → joint-delay guarantee '+r.best.floor+'/'+p.batch:'Witness mismatch. Review inputs.';
+ $('sharedProof26').textContent=r.checked+' start/distribution combinations · '+r.distributions+' full-budget distributions · best possible capacity bound '+r.ceiling+'/'+p.batch+'. '+(r.best.floor===r.ceiling?'The robust plan reaches the capacity bound.':'The transfer constraints may reduce the guarantee below capacity.');
+ $('sharedRepair26').textContent=r.target===null?'No full guarantee within the 1,440-minute deadline limit.':r.extra?'Add '+r.extra+' min for a full guarantee across all distributions (deadline '+r.target+').':'All calls already fit every distribution.';
+ const slider=$('sharedSlider26');slider.max=r.delayBudget;slider.value=r.edge.worst.delayA;
+ slider.disabled=!r.verified;
+ function draw(){
+  const x=sharedScenario26(p,r,slider.valueAsNumber);
+  $('sharedSplit26').textContent='Delay A '+x.delayA+' min · Delay B '+x.delayB+' min';
+  const box=$('sharedBars26');box.replaceChildren();
+  for(const [label,row,start] of [['Endpoint plan',x.edge,r.edge],['Shared-delay plan',x.robust,r.best]]){
+   const card=document.createElement('div'),title=document.createElement('strong'),bar=document.createElement('progress'),detail=document.createElement('p');
+   title.textContent=label+' · '+row.onTime+'/'+p.batch+' on time';
+   bar.max=p.batch;bar.value=row.onTime;bar.setAttribute('aria-label',title.textContent);
+   detail.textContent='Start A '+start.toA+' / B '+start.toB+'. '+(row.changeA?'Move '+Math.abs(row.changeA)+(row.changeA>0?' B → A':' A → B'):'No transfers')+'.';
+   card.append(title,bar,detail);box.append(card)
+  }
+ }
+ slider.oninput=r.verified?draw:null;if(r.verified)draw();else $('sharedBars26').replaceChildren();
+ $('adoptShared26').hidden=!r.verified||!r.extra;
+ $('adoptShared26').onclick=()=>{$('deadline').value=r.target;refreshShift();showShared26()};
+}
+$('checkShared26').onclick=showShared26;
+$('runShared26').onclick=()=>{
+ const fields=$('caseform').elements;
+ for(const [k,v] of Object.entries({a:0,b:0,x:3,y:3,desk:'A',delay:24}))fields[k].value=v;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ $('batch').value=12;$('deadline').value=30;$('lag20').value=0;$('budget18').value=0;
+ review();refreshShift();
+ $('budget18').value=4;$('lag20').value=3;drawRescue(planShift());
+ showShared26();$('shared26').scrollIntoView({block:'start'})
+};
 function drawHandoff(p){
+ $('shared26').hidden=true;
+ $('sharedSlider26').oninput=$('adoptShared26').onclick=null;
  $('proof21').hidden=true;
  drawSchedule25(null);
  $('split21').oninput=$('file21').onclick=null;
