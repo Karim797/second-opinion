@@ -1,0 +1,21 @@
+name: Public site check
+on:
+  push:
+    branches: [qa/rc29-public]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check deployed RC29 against the pinned sponsor spec
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init official
+          cd official
+          git fetch --depth=1 https://github.com/cognizant-ai-labs/agentic-web.git 3655714f0182f834c561b78ba012a9c604b569c1
+          git checkout --detach FETCH_HEAD
+          node --version
+          node conformance/check_site.mjs https://second-opinion-k797.e-shafea77.chatgpt.site/ --scripted-only --chrome "$(command -v google-chrome)"
