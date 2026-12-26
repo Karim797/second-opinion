@@ -1,5 +1,42 @@
 # Second Opinion
 
+**Before an agent acts, get a second opinion.** A browser agent network that tries to break a queue plan, shows the first missed call and proposes a safer one. Other sites can call the read-only `verify_plan` action.
+
+Run `python server.py`, open http://127.0.0.1:8000/. Test with `python verify.py`. See [architecture](ARCHITECTURE.md) and [release notes](RELEASE_NOTES.md). Synthetic data; live model and public conformance not yet verified. MIT for site code; `runtime/` is Apache-2.0 from Cognizant AI Lab.
+
+---
+Earlier release notes follow.
+
+## Which delays break the plan?
+
+Choose **Explore joint delays**. The chart marks splits that miss the deadline in orange. Choose any bar or **Next missed deadline** to inspect the two desks. Compare the fixed deadline with a one-minute extension.
+
+[Evaluation and limitations](Evaluation.md)
+
+![Local demonstration](Field-Preview.png)
+
+## Keep the deadline and expose overflow
+
+Choose **Challenge a hidden joint delay** and select **Simulate reduced intake**. With a 30-minute deadline the sample protects 11 of 12 calls starting at A 5 / B 6. One remains outside the plan. Compare with the 31-minute alternative. The original demand stays visible.
+
+[Research and test scope](Field-Review.md)
+
+## Shared-delay red team · robust allocation
+
+**Challenge a hidden joint delay** asks whether a plan remains safe when both desks share the same incident. Explore every integer allocation of a fixed delay budget, calculate the best worst-case on-time count, inspect the adversarial witness, and find the smallest deadline extension restoring full coverage. The local read-only `plan_shift` action returns `sharedDelayReview`.
+
+[RC26 measurements, tests and limitations](Advanced-Upgrade.md).
+
+![RC26 local feature preview](Advanced-Preview.png)
+
+## See the call that misses the deadline
+
+At minute 42 in **Run a transfer stress test**, challenge the plan. Both simulated delay branches finish all twelve calls on time. Move one minute later, challenge again, and inspect the separate FIFO schedule of each desk. In the example, a retained call at desk B finishes at minute 46, one minute past the deadline. The schedule is withheld if the audit fails. The local read-only `plan_shift` action exposes the same result in `scheduleReview`.
+
+[Competition candidate tests and measurements](Competition-Upgrade.md).
+
+![Synthetic minute-43 verified completion trace](Competition-Preview.png)
+
 ## Prove the last safe minute
 
 Choose the transfer stress test and challenge the plan. The audit now checks the instant and fixed guarantees and tests the proposed cutoff and the next minute independently. A wrong cutoff blocks verified export even if the current allocation looks right. The result applies to the model assumptions only.

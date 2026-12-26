@@ -28,6 +28,8 @@ py=sys.executable
 with ExitStack() as stack:
     for file in sorted(Path('.').glob('test_*.mjs')):run('node',str(file))
     for port in (8000,8001):serve(port,'server.py')
-    for case in ['fallback_check','replay_check','odds_check','risk_check','test_browser']:run(py,case+'.py')
+    for case in ['panel_check','bridge_check','fallback_check','replay_check','odds_check','risk_check','test_browser']:run(py,case+'.py')
     run(py,'journey.py')
+    run(py,'schedule_browser.py')
+    run(py,'shared_delay_browser.py')
 print('Decision checks passed. Run the official public model check separately.')

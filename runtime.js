@@ -1,4 +1,5 @@
 import {verifyPlan,nearestStart} from './verify-plan.js';
+import {sharedDelay26,sharedScenario26} from './shared-delay.js';
 import {handoff20,hedge,recovery,contingency} from './hedge.js';
 import {allocate} from './surge.js';
 const $=id=>document.getElementById(id);
@@ -22,10 +23,10 @@ async function load(url){
  const path=new URL(entries[0].hocon,base);
  if(path.origin!==base.origin)throw Error('Unexpected origin');
  const net=await artifact(path,'network');
- if(net.tools?.length!==6||!['website_read_queues','website_plan_shift','website_audit_totals'].every(k=>net.tools.some(t=>t.name===k&&t.toolbox===k)))throw Error('Invalid action');const refs=net.tools.filter(t=>!['website_read_queues','website_plan_shift','website_audit_totals'].includes(t.name));
+ if(net.tools?.length!==7||!['website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan'].every(k=>net.tools.some(t=>t.name===k&&t.toolbox===k)))throw Error('Invalid action');const refs=net.tools.filter(t=>!['website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan'].includes(t.name));
  if(!Array.isArray(refs)||refs.length!==3||new Set(refs.map(a=>a.name)).size!==3||net.coded_tools)throw Error('Invalid graph');
  for(const a of refs){
- if(!['dispatcher','planner','skeptic'].includes(a.name)||typeof a.instructions!=='string'||!a.function?.description||a.code||JSON.stringify(a.tools)!==JSON.stringify(a.name==='dispatcher'?['planner','skeptic','website_read_queues','website_plan_shift','website_audit_totals']:['website_read_queues']))throw Error('Unsupported graph');
+ if(!['dispatcher','planner','skeptic'].includes(a.name)||typeof a.instructions!=='string'||!a.function?.description||a.code||JSON.stringify(a.tools)!==JSON.stringify(a.name==='dispatcher'?['planner','skeptic','website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan']:a.name==='skeptic'?['website_verify_plan','website_read_queues']:['website_read_queues']))throw Error('Unsupported graph');
  }
  return refs
 }
@@ -155,7 +156,8 @@ export function checkedShift(){
  if(!p.ok)return p;
  const check=verifyPlan(p);
  const selected=$('proof21').hidden?p.handoff.toA:$('split21').valueAsNumber;
- return {...p,startingReview:nearestStart(check,selected)}
+ return {...p,startingReview:nearestStart(check,selected),scheduleReview:check.verified?check.schedule:null,
+  sharedDelayReview:sharedDelay26(p)}
 }
 let pinned=null;
 function plotSplits(plan){
@@ -339,8 +341,115 @@ function explainSplit(p,side){
   title.textContent+= ' · '+total+' / '+p.batch+' on time'
  }
 }
+function drawSchedule25(schedule){
+ const box=$('schedule25');box.replaceChildren();box.hidden=!schedule;
+ if(!schedule)return;
+ const h=document.createElement('h3');h.textContent='Verified completion trace';
+ const p=document.createElement('p');p.textContent='Recommended split A '+schedule.startA+' / B '+schedule.startB+' · Synthetic FIFO · Deadline '+schedule.deadline+' min · Transfer arrives at '+schedule.arrival+' min.';
+ box.append(h,p);
+ const cards=document.createElement('div');cards.className='scheduleCards25';box.append(cards);
+ for(const branch of schedule.branches){
+  const panel=document.createElement('section'),title=document.createElement('strong');
+  panel.dataset.delayed=branch.delayed;
+  title.textContent='Delay '+branch.delayed+' · '+branch.onTime+' on time / '+branch.late+' late';
+  panel.append(title);
+  for(const desk of branch.desks){
+   const row=document.createElement('div'),label=document.createElement('b'),detail=document.createElement('p');
+   label.textContent='Desk '+desk.desk+' · '+desk.onTime+'/'+desk.final+' on time';
+   const bar=document.createElement('progress');bar.max=Math.max(1,desk.final);bar.value=desk.onTime;
+   bar.setAttribute('aria-label',label.textContent);
+   const timing=[];
+   if(desk.transferredIn)timing.push(desk.transferredIn+' in · last transfer finishes at '+desk.transferFinish+' min');
+   if(desk.transferredOut)timing.push(desk.transferredOut+' out');
+   if(desk.firstLate)timing.push('First late '+desk.firstLate.kind+' call at '+desk.firstLate.minute+' min (+'+desk.firstLate.minutesLate+' min)');
+   else timing.push(desk.lastFinish===null?'No new calls':'All finish by '+desk.lastFinish+' min');
+   detail.textContent=timing.join(' · ');if(desk.late)row.dataset.late='true';
+   row.append(label,bar,detail);panel.append(row);
+  }
+  cards.append(panel);
+ }
+}
+function showShared26(){
+ const p=planShift();
+ if(!p.ok)return;
+ const r=sharedDelay26(p),panel=$('shared26');
+ panel.hidden=false;
+ $('sharedVerdict26').textContent=r.verified?'Endpoint guarantee '+r.edgeGuarantee+'/'+p.batch+' → joint-delay guarantee '+r.best.floor+'/'+p.batch:'Witness mismatch. Review inputs.';
+ $('sharedProof26').textContent=r.checked+' start/distribution combinations · '+r.distributions+' full-budget distributions · best possible capacity bound '+r.ceiling+'/'+p.batch+'. '+(r.best.floor===r.ceiling?'The robust plan reaches the capacity bound.':'The transfer constraints may reduce the guarantee below capacity.');
+ $('sharedRepair26').textContent=r.target===null?'No full guarantee within the 1,440-minute deadline limit.':r.extra?'Add '+r.extra+' min for a full guarantee across all distributions (deadline '+r.target+').':'All calls already fit every distribution.';
+ const fixed=r.fixedDeadline;
+ $('fixed27').hidden=!fixed;$('receipt27').hidden=true;
+ $('preview27').onclick=null;
+ if(fixed){
+  $('intake27').textContent='Keep '+fixed.deadline+' min · accept '+fixed.accepted+'/'+p.batch+
+   ' · overflow '+fixed.overflow+'. Start A '+fixed.toA+' / B '+fixed.toB+'. Overflow needs separate review. No calls moved.';
+  $('preview27').hidden=!fixed.accepted||!fixed.overflow;
+  $('preview27').onclick=()=>{
+   // Re-run the full search on the smaller batch. Keep the original demand visible.
+   const trial=sharedDelay26({...p,batch:fixed.accepted,handoff:{...p.handoff,toA:fixed.toA,budget:fixed.transferLimit}});
+   $('receipt27').hidden=false;
+   $('receipt27').textContent=trial.verified&&trial.edge.floor===fixed.accepted?
+    'Confirmed '+trial.edge.floor+'/'+fixed.accepted+' within '+fixed.deadline+' min across '+trial.distributions+
+    ' delay splits. '+fixed.overflow+' still outside this plan.':'Could not verify this allocation.'
+  }
+ }
+ const slider=$('sharedSlider26');slider.max=r.delayBudget;slider.value=r.edge.worst.delayA;
+ slider.disabled=!r.verified;
+ const map=$('map28'),bins=$('bins28'),e=r.exposure;
+ bins.replaceChildren();map.hidden=!e;$('next28').onclick=null;
+ if(e){
+  $('summary28').textContent=e.missed+' of '+e.total+' splits miss the deadline · up to '+e.peak+' late';
+  $('axis28').replaceChildren(...(r.delayBudget?['All delay at B','All delay at A']:['No delay']).map(t=>{
+   const s=document.createElement('span');s.textContent=t;return s
+  }));
+  for(const b of e.bins){
+   const key=document.createElement('button');key.type='button';key.dataset.late=String(b.late>0);
+   key.title='A '+b.from+(b.to===b.from?'':'–'+b.to)+' min · '+b.late+' late at A '+b.at+' min';
+   key.setAttribute('aria-label',key.title);
+   key.onclick=()=>{slider.value=b.at;draw()};bins.append(key)
+  }
+  $('next28').hidden=!e.missed;
+  $('next28').onclick=()=>{
+   for(let i=1;i<=e.total;i++){
+    const a=(slider.valueAsNumber+i)%e.total;
+    if(sharedScenario26(p,r,a).robust.onTime<p.batch){slider.value=a;draw();break}
+   }
+  }
+ }
+
+ function draw(){
+  const x=sharedScenario26(p,r,slider.valueAsNumber);
+  e.bins.forEach((b,i)=>bins.children[i].setAttribute('aria-pressed',String(x.delayA>=b.from&&x.delayA<=b.to)));
+  slider.setAttribute('aria-valuetext','A '+x.delayA+' minutes, B '+x.delayB+' minutes, '+(p.batch-x.robust.onTime)+' late');
+  $('sharedSplit26').textContent='Delay A '+x.delayA+' min · Delay B '+x.delayB+' min';
+  const box=$('sharedBars26');box.replaceChildren();
+  for(const [label,row,start] of [['Endpoint plan',x.edge,r.edge],['Shared-delay plan',x.robust,r.best]]){
+   const card=document.createElement('div'),title=document.createElement('strong'),bar=document.createElement('progress'),detail=document.createElement('p');
+   title.textContent=label+' · '+row.onTime+'/'+p.batch+' on time';
+   bar.max=p.batch;bar.value=row.onTime;bar.setAttribute('aria-label',title.textContent);
+   detail.textContent='Start A '+start.toA+' / B '+start.toB+'. '+(row.changeA?'Move '+Math.abs(row.changeA)+(row.changeA>0?' B → A':' A → B'):'No transfers')+'.';
+   card.append(title,bar,detail);box.append(card)
+  }
+ }
+ slider.oninput=r.verified?draw:null;if(r.verified)draw();else $('sharedBars26').replaceChildren();
+ $('adoptShared26').hidden=!r.verified||!r.extra;
+ $('adoptShared26').onclick=()=>{$('deadline').value=r.target;refreshShift();showShared26()};
+}
+$('checkShared26').onclick=showShared26;
+$('runShared26').onclick=()=>{
+ const fields=$('caseform').elements;
+ for(const [k,v] of Object.entries({a:0,b:0,x:3,y:3,desk:'A',delay:24}))fields[k].value=v;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ $('batch').value=12;$('deadline').value=30;$('lag20').value=0;$('budget18').value=0;
+ review();refreshShift();
+ $('budget18').value=4;$('lag20').value=3;drawRescue(planShift());
+ showShared26();$('shared26').scrollIntoView({block:'start'})
+};
 function drawHandoff(p){
+ $('shared26').hidden=true;
+ $('sharedSlider26').oninput=$('adoptShared26').onclick=null;
  $('proof21').hidden=true;
+ drawSchedule25(null);
  $('split21').oninput=$('file21').onclick=null;
  $('check21').onclick=()=>{
   const plan=planShift();if(!plan.ok)return;
@@ -353,6 +462,12 @@ function drawHandoff(p){
    $('counts21').textContent+=' Independently checked · minute '+b.minute+' → '+b.before+' on time, minute '+(b.minute+1)+' → '+b.after+'.'
   }
   $('file21').disabled=!check.verified;
+  drawSchedule25(check.verified?check.schedule:null);
+  s.disabled=!check.outcomes.length;
+  if(s.disabled){
+   $('counts21').textContent='Check the transfer time and move limit.';
+   $('compare21').textContent='';s.oninput=$('file21').onclick=null;return
+  }
   s.max=plan.batch;s.value=r.toA;
   s.oninput=()=>{
    const x=check.outcomes[s.valueAsNumber],gap=check.best-x.floor;
