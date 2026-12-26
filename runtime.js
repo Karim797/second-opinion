@@ -131,7 +131,7 @@ $('policy').onclick=async()=>{
  async function call(method,params){
  const payload={jsonrpc:'2.0',method,params};
  if(!method.startsWith('notifications'))payload.id=++id;
- const r=await fetch('/queue-policy',{method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(2500),headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(payload)});
+ const r=await fetch(globalThis.location?.hostname==='second-opinion-k797.e-shafea77.chatgpt.site'?'/queue-policy':'/mcp',{method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(2500),headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(payload)});
  if(!r.ok)throw Error();
  if(!payload.id)return;
  const data=await r.json();if(data.id!==id||data.error)throw Error();return data.result
