@@ -1,10 +1,1 @@
-{
-  "networks": [
-    {
-      "name": "dispatch"
-    }
-  ],
-  "actions": {
-    "version": 1
-  }
-}
+{"networks": [{"name": "dispatch"}], "actions": {"version": 1, "module": "../verify-action.js"}}

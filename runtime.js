@@ -23,10 +23,10 @@ async function load(url){
  const path=new URL(entries[0].hocon,base);
  if(path.origin!==base.origin)throw Error('Unexpected origin');
  const net=await artifact(path,'network');
- if(net.tools?.length!==6||!['website_read_queues','website_plan_shift','website_audit_totals'].every(k=>net.tools.some(t=>t.name===k&&t.toolbox===k)))throw Error('Invalid action');const refs=net.tools.filter(t=>!['website_read_queues','website_plan_shift','website_audit_totals'].includes(t.name));
+ if(net.tools?.length!==7||!['website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan'].every(k=>net.tools.some(t=>t.name===k&&t.toolbox===k)))throw Error('Invalid action');const refs=net.tools.filter(t=>!['website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan'].includes(t.name));
  if(!Array.isArray(refs)||refs.length!==3||new Set(refs.map(a=>a.name)).size!==3||net.coded_tools)throw Error('Invalid graph');
  for(const a of refs){
- if(!['dispatcher','planner','skeptic'].includes(a.name)||typeof a.instructions!=='string'||!a.function?.description||a.code||JSON.stringify(a.tools)!==JSON.stringify(a.name==='dispatcher'?['planner','skeptic','website_read_queues','website_plan_shift','website_audit_totals']:['website_read_queues']))throw Error('Unsupported graph');
+ if(!['dispatcher','planner','skeptic'].includes(a.name)||typeof a.instructions!=='string'||!a.function?.description||a.code||JSON.stringify(a.tools)!==JSON.stringify(a.name==='dispatcher'?['planner','skeptic','website_read_queues','website_plan_shift','website_audit_totals','website_verify_plan']:a.name==='skeptic'?['website_verify_plan','website_read_queues']:['website_read_queues']))throw Error('Unsupported graph');
  }
  return refs
 }

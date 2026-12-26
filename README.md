@@ -1,5 +1,12 @@
 # Second Opinion
 
+**Before an agent acts, get a second opinion.** A browser agent network that tries to break a queue plan, shows the first missed call and proposes a safer one. Other sites can call the read-only `verify_plan` action.
+
+Run `python server.py`, open http://127.0.0.1:8000/. Test with `python verify.py`. See [architecture](ARCHITECTURE.md) and [release notes](RELEASE_NOTES.md). Synthetic data; live model and public conformance not yet verified. MIT for site code; `runtime/` is Apache-2.0 from Cognizant AI Lab.
+
+---
+Earlier release notes follow.
+
 ## Which delays break the plan?
 
 Choose **Explore joint delays**. The chart marks splits that miss the deadline in orange. Choose any bar or **Next missed deadline** to inspect the two desks. Compare the fixed deadline with a one-minute extension.

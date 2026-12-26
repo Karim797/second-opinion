@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Another site asks for a second opinion</title>
+<style>body{font:18px system-ui;max-width:900px;margin:30px auto;padding:0 18px;color:#102a2e}pre{background:#0d3a40;color:#dfffd0;padding:16px;border-radius:10px;white-space:pre-wrap;font-size:16px}button{font:inherit;font-weight:700;padding:12px 18px}iframe{display:none}</style>
+<h1>A different site’s agent has a plan</h1><p>Scripted caller, no model. It asks <code id=o></code> through the action bridge: “Send 4 of 12 calls to desk A. Safe?”</p><button id=go>Ask Second Opinion</button><pre id=out>Waiting.</pre>
+<script type=module>
+const P='nsdeploy-actions-v1',O=new URLSearchParams(location.search).get('site')||'http://127.0.0.1:8000',$=i=>document.getElementById(i),ORIGIN=new URL(O).origin;$('o').textContent=O;
+$('go').onclick=async()=>{$('go').disabled=true;const f=document.createElement('iframe');f.src=O.replace(/\/$/,'')+'/bridge/action-bridge.html';
+await new Promise(ok=>{addEventListener('message',e=>{if(e.origin===ORIGIN&&e.data?.protocol===P&&e.data.type==='ready')ok()});document.body.append(f)});
+const c=new MessageChannel();let id=0;const ask=m=>new Promise(ok=>{c.port1.onmessage=e=>ok(e.data);c.port1.postMessage({id:++id,...m})});f.contentWindow.postMessage({protocol:P,type:'connect'},ORIGIN,[c.port2]);
+const cat=await ask({type:'catalog'}),r=(await ask({type:'execute',name:'verify_plan',requestId:'demo-1',args:{ahead_a:2,ahead_b:4,minutes_a:2,minutes_b:3,calls:12,deadline:45,delay:25,send_a:4}})).value;
+$('out').textContent=`Calling origin: ${location.origin}\nActions shared with this caller: ${cat.value.map(a=>a.name).join(', ')}\n\nVerdict: ${r.verdict}\nGuaranteed on time: ${r.worst_case_on_time} of ${r.calls}\nFirst miss if B slips: minute ${r.branches.delay_B.first_late_call.finish_minute}\nCounter-proposal: ${r.counter_proposal.send_a} to A (${r.counter_proposal.worst_case_on_time} of ${r.calls})\nAll calls fit from minute ${r.safe_deadline.minutes}`;};
+</script>

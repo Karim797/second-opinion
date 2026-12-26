@@ -10,6 +10,7 @@
         "agentified-website"
       ],
       "sample_queries": [
+        "Give a second opinion: A has 2 ahead at 2 min, B has 4 ahead at 3 min, 12 calls, deadline 45, one desk may slip 25 min, the plan sends 4 to A.",
         "How should we split this batch to meet our deadline?",
         "What is the minimum deadline that covers either desk slowing down?",
         "How many minutes of delay can the faster desk absorb before a tie?",
@@ -69,6 +70,7 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
+      "verify_plan",
       "read_queues",
       "plan_shift",
       "audit_totals"
