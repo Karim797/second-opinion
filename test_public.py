@@ -7,7 +7,7 @@ class Public(unittest.TestCase):
             self.assertEqual(r.headers.get('Access-Control-Allow-Origin'),'*')
             self.assertIn('verify_plan',json.dumps(json.load(r)))
     def test_policy(self):
-        q=urllib.request.Request(base+'mcp',data=b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}',headers={'Content-Type':'application/json'})
+        q=urllib.request.Request(base+'queue-policy',data=b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}',headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(q,timeout=30) as r:
             self.assertEqual(json.load(r)['result']['tools'][0]['name'],'queue_policy')
 if __name__=='__main__': unittest.main()

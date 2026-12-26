@@ -19,3 +19,7 @@ jobs:
           git checkout --detach FETCH_HEAD
           node --version
           node conformance/check_site.mjs https://second-opinion-k797.e-shafea77.chatgpt.site/ --scripted-only --chrome "$(command -v google-chrome)"
+      - name: Verify HTTPS policy and public manifest
+        run: |
+          curl -fsS https://second-opinion-k797.e-shafea77.chatgpt.site/agent-manifest.json | grep -q verify_plan
+          curl -fsS -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' https://second-opinion-k797.e-shafea77.chatgpt.site/queue-policy | grep -q queue_policy
