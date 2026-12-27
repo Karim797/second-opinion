@@ -1,5 +1,12 @@
 # Second Opinion
 
+[Open Second Opinion](https://second-opinion-k797.e-shafea77.chatgpt.site/) · [Run checks](TEST_REPORT.md) · [Submission guide](SUBMISSION.md)
+
+Select **Use counter-proposal**, then **Use safe deadline**. On the synthetic example the worst case rises from six to eleven and finally twelve on-time calls.
+
+![RC29 counter-proposal](review/02-repair.png)
+
+
 **Before an agent acts, get a second opinion.** A browser agent network that tries to break a queue plan, shows the first missed call and proposes a safer one. Other sites can call the read-only `verify_plan` action.
 
 Run `python server.py`, open http://127.0.0.1:8000/. Test with `python verify.py`. See [architecture](ARCHITECTURE.md) and [release notes](RELEASE_NOTES.md). Synthetic data; live model and public conformance not yet verified. MIT for site code; `runtime/` is Apache-2.0 from Cognizant AI Lab.
